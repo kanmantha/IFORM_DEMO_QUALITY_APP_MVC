@@ -71,29 +71,27 @@ You can still use GoogieHost for DNS only: point your domain's `A`/`CNAME` recor
 
 ### Deploy to Render (recommended for this app)
 
-A ready-made [Render Blueprint](https://render.com/docs/infrastructure-as-code.md) is at `HealthcareMarketing/render.yaml`. It creates:
+A ready-made [Render Blueprint](https://render.com/docs/infrastructure-as-code.md) is at `HealthcareMarketing/render.yaml`. It uses the free tier:
 
-| Service | Type | Purpose |
+| Resource | Type | Purpose |
 |---|---|---|
-| `medivantage-api` | private Docker service | Web API + SQLite on a persistent disk |
-| `medivantage-web` | public Docker web service | Blazor website, including `/admin` |
+| `medivantage` | free Docker web service | Runs the Blazor site and Web API in one container |
+| `medivantage-db` | free Render Postgres | Stores enquiries and powers `/admin` |
 
 Steps:
 
 1. Commit and push this repository to GitHub.
 2. In Render, choose **New → Blueprint** and connect that repository.
 3. Set **Blueprint Path** to `HealthcareMarketing/render.yaml` (the repository root already has a `render.yaml` for the older MVC app; leave it untouched). Select the branch and apply.
-4. Render generates a strong `Admin__ApiKey` in the `medivantage-config` environment group and injects it into both services.
-5. The Web service receives the API's private address automatically through `ApiSettings__BaseUrl` (`hostport`), so no public API URL is needed.
-6. Open the `medivantage-web` `onrender.com` URL. The site should load; `/contact` and `/admin` confirm the API connection.
+4. Render generates a strong `Admin__ApiKey` and injects it into the service. Find it under the service's **Environment** settings.
+5. Open the `medivantage` `onrender.com` URL. The site should load; `/contact` and `/admin` confirm the API/database connection.
 
 Notes:
 
-- Both services deploy to the `singapore` region so they share Render's private network.
-- Keep the Web service at one instance. Blazor Server uses SignalR circuits, and the API uses a single SQLite disk.
+- The Dockerfile at `HealthcareMarketing/Dockerfile` starts the API on `127.0.0.1:5101` and the website on public port `8080`, so no second service or paid private network is required.
+- Free web services spin down after 15 minutes of inactivity and the first new request takes about a minute. Free Postgres expires 30 days after creation; upgrade it before then to keep the site live.
 - Render supports WebSockets, which Blazor Server needs.
-- The API's `/health` endpoint is private. To check it, open the Web service's **Shell** in Render and `curl http://<api-internal-host:port>/health`.
-- Add a custom domain under the Web service's **Settings → Custom Domains**, then point your GoogieHost DNS `CNAME` at the Render hostname.
+- Add a custom domain under the service's **Settings → Custom Domains**, then point your GoogieHost DNS `CNAME` at the Render hostname.
 
 The Blueprint lives inside `HealthcareMarketing/` so it does not replace the existing MVC deployment config at the repository root. Its `rootDir: HealthcareMarketing` and build filter ensure only this solution is built.
 

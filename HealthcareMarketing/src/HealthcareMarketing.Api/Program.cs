@@ -9,7 +9,22 @@ builder.Services.AddOpenApi();
 var connectionString =
     builder.Configuration.GetConnectionString("MarketingDb") ?? "Data Source=marketing.db";
 
-builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlite(connectionString));
+var usePostgres =
+    connectionString.StartsWith("postgres", StringComparison.OrdinalIgnoreCase) ||
+    connectionString.StartsWith("Host=", StringComparison.OrdinalIgnoreCase) ||
+    connectionString.StartsWith("Server=", StringComparison.OrdinalIgnoreCase);
+
+builder.Services.AddDbContext<AppDbContext>(options =>
+{
+    if (usePostgres)
+    {
+        options.UseNpgsql(connectionString);
+    }
+    else
+    {
+        options.UseSqlite(connectionString);
+    }
+});
 
 builder.Services.AddCors(options =>
 {
