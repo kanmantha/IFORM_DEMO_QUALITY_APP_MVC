@@ -28,4 +28,4 @@ ENV ASPNETCORE_ENVIRONMENT=Production \
 EXPOSE 8080
 
 # Blazor Server and the Web API share one free Render web service.
-CMD ["sh", "-c", "ASPNETCORE_URLS=http://127.0.0.1:5101 dotnet /app/api/HealthcareMarketing.Api.dll & ASPNETCORE_URLS=http://0.0.0.0:8080 dotnet /app/web/HealthcareMarketing.Web.dll"]
+CMD ["sh", "-c", "(cd /app/api && ASPNETCORE_URLS=http://127.0.0.1:5101 dotnet HealthcareMarketing.Api.dll) & (cd /app/web && ASPNETCORE_URLS=http://0.0.0.0:8080 dotnet HealthcareMarketing.Web.dll)"]

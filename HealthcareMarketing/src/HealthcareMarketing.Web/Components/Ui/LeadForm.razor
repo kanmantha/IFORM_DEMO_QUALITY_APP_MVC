@@ -11,7 +11,7 @@
 }
 else
 {
-    <EditForm Model="model" OnValidSubmit="SubmitAsync" class="lead-form">
+    <EditForm Model="model" OnValidSubmit="SubmitAsync" FormName="LeadForm" class="lead-form">
         <DataAnnotationsValidator />
         <div class="form-row">
             <label>
@@ -75,7 +75,10 @@ else
 @code {
     [Parameter] public string? Plan { get; set; }
 
-    private CreateLeadRequest model = new();
+#pragma warning disable BL0008 // The form posts every bound field; the initializer is only for the initial GET.
+    [SupplyParameterFromForm]
+    private CreateLeadRequest model { get; set; } = new();
+#pragma warning restore BL0008
     private bool isSubmitting;
     private bool submitted;
     private string firstName = string.Empty;

@@ -78,6 +78,8 @@ A ready-made [Render Blueprint](https://render.com/docs/infrastructure-as-code.m
 | `medivantage` | free Docker web service | Runs the Blazor site and Web API in one container |
 | `medivantage-db` | free Render Postgres | Stores enquiries and powers `/admin` |
 
+Current live deployment: `https://medivantage.onrender.com` (free tier; first request after idle may take about a minute).
+
 Steps:
 
 1. Commit and push this repository to GitHub.
@@ -89,7 +91,7 @@ Steps:
 Notes:
 
 - The Dockerfile at `HealthcareMarketing/Dockerfile` starts the API on `127.0.0.1:5101` and the website on public port `8080`, so no second service or paid private network is required.
-- Free web services spin down after 15 minutes of inactivity and the first new request takes about a minute. Free Postgres expires 30 days after creation; upgrade it before then to keep the site live.
+- Free web services spin down after 15 minutes of inactivity and the first new request takes about a minute. The current free Postgres instance expires on 29 Dec 2026; upgrade it before then to keep enquiries and `/admin` working.
 - Render supports WebSockets, which Blazor Server needs.
 - Add a custom domain under the service's **Settings → Custom Domains**, then point your GoogieHost DNS `CNAME` at the Render hostname.
 
