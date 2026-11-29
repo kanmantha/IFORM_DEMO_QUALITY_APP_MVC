@@ -8,7 +8,7 @@ COPY src/HealthcareMarketing.Web/HealthcareMarketing.Web.csproj src/HealthcareMa
 
 RUN dotnet restore HealthcareMarketing.slnx
 
-COPY src/ ./
+COPY src/ src/
 
 RUN dotnet publish src/HealthcareMarketing.Api/HealthcareMarketing.Api.csproj \
     -c Release -o /app/api --no-restore
