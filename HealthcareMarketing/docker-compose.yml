@@ -1,0 +1,37 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: src/HealthcareMarketing.Api/Dockerfile
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__MarketingDb: Data Source=/data/marketing.db
+      Admin__ApiKey: ${ADMIN_API_KEY:-medivantage-demo-key}
+      Cors__Origins__0: ${PUBLIC_WEB_URL:-http://localhost:5100}
+    volumes:
+      - app-data:/data
+    expose:
+      - "8080"
+    # Useful locally. Remove in production if only the web container should reach the API.
+    ports:
+      - "5101:8080"
+
+  web:
+    build:
+      context: .
+      dockerfile: src/HealthcareMarketing.Web/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      ASPNETCORE_ENVIRONMENT: Production
+      ApiSettings__BaseUrl: http://api:8080
+      Admin__ApiKey: ${ADMIN_API_KEY:-medivantage-demo-key}
+    ports:
+      - "5100:8080"
+
+volumes:
+  app-data:

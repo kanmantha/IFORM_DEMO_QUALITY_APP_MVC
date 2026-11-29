@@ -1,0 +1,6 @@
+@HealthcareMarketing.Api_HostAddress = http://localhost:5037
+
+GET {{HealthcareMarketing.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

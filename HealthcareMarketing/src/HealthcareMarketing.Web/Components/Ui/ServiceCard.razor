@@ -1,0 +1,19 @@
+<a class="service-card reveal @($"accent-{Service.Accent}")" href="/services/@Service.Slug">
+    <div class="service-card-top">
+        <span class="service-icon"><Icon Name="@Service.Icon" /></span>
+        <span class="service-duration"><Icon Name="clock" /> @Service.Duration</span>
+    </div>
+    <h3>@Service.Title</h3>
+    <p>@Service.ShortDescription</p>
+    <ul class="mini-list">
+        @foreach (var feature in Service.Features.Take(3))
+        {
+            <li><Icon Name="check" /> @feature</li>
+        }
+    </ul>
+    <span class="text-link">Explore service <Icon Name="arrow-right" /></span>
+</a>
+
+@code {
+    [Parameter, EditorRequired] public ServiceItem Service { get; set; } = default!;
+}

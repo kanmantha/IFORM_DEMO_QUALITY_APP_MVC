@@ -1,0 +1,68 @@
+@page "/blog/{Slug}"
+@layout MainLayout
+@using BlogPostModel = HealthcareMarketing.Shared.BlogPost
+<PageTitle>@(post?.Title ?? "Insight") | MediVantage</PageTitle>
+
+@if (post is null)
+{
+    <PageHero Eyebrow="404" Title="That article isn't here" Description="Let's take you back to the insights library." />
+    <section class="section"><div class="container"><a class="btn btn-primary" href="/blog">All insights <Icon Name="arrow-right" /></a></div></section>
+}
+else
+{
+    <PageHero Eyebrow="@post!.Category" Title="@post!.Title" Description="@post!.Excerpt" Accent="@post!.Accent" />
+
+    <article class="section article-section">
+        <div class="container article-container">
+            <div class="article-meta">
+                <span><Icon Name="user" /> @post!.Author</span>
+                <span><Icon Name="calendar" /> @post!.Published</span>
+                <span><Icon Name="clock" /> @post!.ReadTime</span>
+            </div>
+            <div class="article-body reveal">
+                @foreach (var paragraph in post!.Body)
+                {
+                    if (paragraph.StartsWith("## ", StringComparison.Ordinal))
+                    {
+                        <h2>@paragraph[3..]</h2>
+                    }
+                    else
+                    {
+                        <p>@paragraph</p>
+                    }
+                }
+            </div>
+            <div class="article-author reveal">
+                <span class="avatar accent-teal">MV</span>
+                <div><strong>MediVantage Editorial</strong><small>Healthcare marketing, written with care.</small></div>
+                <a class="text-link" href="/contact">Talk to us <Icon Name="arrow-right" /></a>
+            </div>
+        </div>
+    </article>
+
+    <section class="section related-section">
+        <div class="container">
+            <SectionHeading Eyebrow="Keep reading" Title="More insights for your practice" />
+            <div class="post-grid">
+                @foreach (var related in ContentCatalog.Posts.Where(p => p.Slug != post!.Slug).Take(3))
+                {
+                    <a class="post-card reveal" href="/blog/@related.Slug">
+                        <span class="post-visual @($"accent-{related.Accent}")"><Icon Name="pen" /></span>
+                        <span class="post-category">@related.Category</span>
+                        <h3>@related.Title</h3>
+                        <p>@related.Excerpt</p>
+                        <span class="post-meta">@related.ReadTime · @related.Published</span>
+                    </a>
+                }
+            </div>
+        </div>
+    </section>
+
+    <CtaBand Title="Put these ideas to work" Description="Get a free growth audit tailored to your speciality and location." />
+}
+
+@code {
+    [Parameter] public string Slug { get; set; } = string.Empty;
+
+    private BlogPostModel? post => ContentCatalog.FindPost(Slug);
+}

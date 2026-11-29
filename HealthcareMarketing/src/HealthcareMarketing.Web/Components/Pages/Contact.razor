@@ -1,0 +1,48 @@
+@page "/contact"
+@layout MainLayout
+<PageTitle>Contact us | MediVantage</PageTitle>
+
+<PageHero Eyebrow="Get in touch" Title="Let's talk about your growth" Description="Tell us what you're building. We'll bring the ideas, the honesty and a clear next step." Accent="teal" />
+
+<section class="section contact-section">
+    <div class="container contact-grid">
+        <div class="contact-form-card reveal">
+            <h2>Get your free growth audit</h2>
+            <p>Fill this in and we'll get back to you within one business day.</p>
+            @if (!string.IsNullOrWhiteSpace(Plan))
+            {
+                <p class="plan-context"><Icon Name="sparkles" /> Enquiring about <strong>@Plan</strong></p>
+            }
+            <LeadForm Plan="@Plan" />
+        </div>
+
+        <div class="contact-side">
+            <div class="contact-card reveal"><span><Icon Name="phone" /></span><div><strong>Call us</strong><p><a href="tel:@ContentCatalog.PhoneHref">@ContentCatalog.Phone</a></p><small>Mon–Sat, 9:30 AM – 7 PM IST</small></div></div>
+            <div class="contact-card reveal"><span><Icon Name="mail" /></span><div><strong>Email us</strong><p><a href="mailto:@ContentCatalog.Email">@ContentCatalog.Email</a></p><small>We reply within 24 hours</small></div></div>
+            <div class="contact-card reveal"><span><Icon Name="location" /></span><div><strong>Visit us</strong><p>@ContentCatalog.Address</p></div></div>
+            <div class="map-card reveal">
+                <div class="map-grid"></div>
+                <span class="map-pin"><Icon Name="location" /></span>
+                <div class="map-label"><strong>MediVantage HQ</strong><small>Hyderabad, India</small></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section faq-section">
+    <div class="container faq-grid">
+        <SectionHeading Eyebrow="FAQ" Title="Before you reach out" Subtitle="Quick answers to the questions we hear most." />
+        <div class="faq-list">
+            <details class="faq-item reveal" open><summary>Is the audit really free?<Icon Name="chevron-down" /></summary><p>Yes. You'll get a practical snapshot of your current visibility, website and patient journey — with actionable ideas you can use whether or not you work with us.</p></details>
+            <details class="faq-item reveal"><summary>How quickly can we start?<Icon Name="chevron-down" /></summary><p>Most programmes begin within 7–10 working days of onboarding. Website sprints typically take 4–6 weeks from kickoff.</p></details>
+            <details class="faq-item reveal"><summary>Do you work outside Hyderabad?<Icon Name="chevron-down" /></summary><p>Yes. We partner with healthcare brands across India and can work remotely with teams everywhere.</p></details>
+            <details class="faq-item reveal"><summary>Will you manage our ads and reviews?<Icon Name="chevron-down" /></summary><p>Depending on your plan, yes. We can manage paid campaigns, review generation, content and reporting as one connected programme.</p></details>
+        </div>
+    </div>
+</section>
+
+<CtaBand Title="Prefer to talk now?" Description="Call us and speak directly with a healthcare growth specialist." PrimaryHref="@($"tel:{ContentCatalog.PhoneHref}")" PrimaryLabel="@($"Call {ContentCatalog.Phone}")" />
+
+@code {
+    [SupplyParameterFromQuery] public string? Plan { get; set; }
+}

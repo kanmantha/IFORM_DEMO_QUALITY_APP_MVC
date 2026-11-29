@@ -1,0 +1,18 @@
+<div class="section-heading @(Center ? "is-centered" : "") reveal">
+    @if (!string.IsNullOrWhiteSpace(Eyebrow))
+    {
+        <span class="eyebrow"><i></i>@Eyebrow</span>
+    }
+    <h2>@Title</h2>
+    @if (!string.IsNullOrWhiteSpace(Subtitle))
+    {
+        <p>@Subtitle</p>
+    }
+</div>
+
+@code {
+    [Parameter] public string Title { get; set; } = string.Empty;
+    [Parameter] public string Eyebrow { get; set; } = string.Empty;
+    [Parameter] public string Subtitle { get; set; } = string.Empty;
+    [Parameter] public bool Center { get; set; }
+}

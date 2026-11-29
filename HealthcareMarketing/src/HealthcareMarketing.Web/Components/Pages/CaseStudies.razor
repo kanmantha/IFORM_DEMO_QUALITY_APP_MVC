@@ -1,0 +1,29 @@
+@page "/case-studies"
+@layout MainLayout
+<PageTitle>Our work | MediVantage</PageTitle>
+
+<PageHero Eyebrow="Case studies" Title="Work that changed the outcome" Description="Every engagement started with a specific problem. Here's what happened when strategy met execution." Accent="blue">
+    <div class="hero-actions"><a class="btn btn-primary" href="/contact">Start your story <Icon Name="arrow-right" /></a></div>
+</PageHero>
+
+<section class="section">
+    <div class="container">
+        <div class="case-grid case-grid-all">
+            @foreach (var study in ContentCatalog.CaseStudies)
+            {
+                <CaseStudyCard Study="study" />
+            }
+        </div>
+    </div>
+</section>
+
+<section class="section stats-section">
+    <div class="container stats-grid">
+        @foreach (var stat in ContentCatalog.Stats)
+        {
+            <div class="stat-card reveal"><strong data-count="@stat.Value">@stat.Value</strong><span>@stat.Label</span><small>@stat.Detail</small></div>
+        }
+    </div>
+</section>
+
+<CtaBand Title="Your brand could be next" Description="Let's find the fastest route from where you are to where your patients already are." />

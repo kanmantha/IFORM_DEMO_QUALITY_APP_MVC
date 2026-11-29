@@ -1,0 +1,25 @@
+@page "/testimonials"
+@layout MainLayout
+<PageTitle>Testimonials | MediVantage</PageTitle>
+
+<PageHero Eyebrow="Client stories" Title="The trust we earn, in their words" Description="Healthcare leaders talk about what changed — in their visibility, their enquiries and their confidence." Accent="rose" />
+
+<section class="section">
+    <div class="container testimonial-grid testimonial-grid-all">
+        @foreach (var testimonial in ContentCatalog.Testimonials)
+        {
+            <TestimonialCard Testimonial="testimonial" />
+        }
+    </div>
+</section>
+
+<section class="section stats-section">
+    <div class="container stats-grid">
+        <div class="stat-card reveal"><strong data-count="4.9">4.9</strong><span>Average client rating</span><small>across 180+ reviews</small></div>
+        <div class="stat-card reveal"><strong data-count="98">98%</strong><span>Client retention</span><small>partners who stay with us</small></div>
+        <div class="stat-card reveal"><strong data-count="90">90</strong><span>Days to first results</span><small>typical early milestones</small></div>
+        <div class="stat-card reveal"><strong data-count="100">100%</strong><span>Transparent reporting</span><small>no vanity metrics</small></div>
+    </div>
+</section>
+
+<CtaBand Title="Let's earn your trust too" Description="Start with a free, honest audit of your current digital presence." />

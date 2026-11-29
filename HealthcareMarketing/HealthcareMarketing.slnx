@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/HealthcareMarketing.Api/HealthcareMarketing.Api.csproj" />
+    <Project Path="src/HealthcareMarketing.Shared/HealthcareMarketing.Shared.csproj" />
+    <Project Path="src/HealthcareMarketing.Web/HealthcareMarketing.Web.csproj" />
+  </Folder>
+</Solution>

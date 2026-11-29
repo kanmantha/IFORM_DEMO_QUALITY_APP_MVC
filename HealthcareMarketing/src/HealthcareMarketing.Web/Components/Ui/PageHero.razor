@@ -1,0 +1,19 @@
+<section class="page-hero @($"accent-{Accent}")">
+    <div class="hero-grid-bg"></div>
+    <div class="hero-orb page-hero-orb"></div>
+    <div class="container page-hero-inner">
+        <div class="breadcrumbs"><a href="/">Home</a><Icon Name="arrow-right" /><span>@Title</span></div>
+        <span class="eyebrow"><i></i>@Eyebrow</span>
+        <h1>@Title</h1>
+        <p>@Description</p>
+        @ChildContent
+    </div>
+</section>
+
+@code {
+    [Parameter] public string Eyebrow { get; set; } = "MediVantage";
+    [Parameter] public string Title { get; set; } = string.Empty;
+    [Parameter] public string Description { get; set; } = string.Empty;
+    [Parameter] public string Accent { get; set; } = "teal";
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

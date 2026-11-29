@@ -1,0 +1,33 @@
+<article class="case-card reveal @($"accent-{Study.Accent}")">
+    <div class="case-visual">
+        <span class="case-monogram">@Study.Monogram</span>
+        <span class="case-glow"></span>
+    </div>
+    <div class="case-body">
+        <div class="case-meta">@Study.Specialty · @Study.Location</div>
+        <h3>@Study.Client</h3>
+        <p class="case-headline">@Study.Headline</p>
+        <p class="case-summary">@Study.Summary</p>
+        <div class="case-metrics">
+            <div>
+                <strong>@Study.MetricOneValue</strong>
+                <span>@Study.MetricOneLabel</span>
+            </div>
+            <div>
+                <strong>@Study.MetricTwoValue</strong>
+                <span>@Study.MetricTwoLabel</span>
+            </div>
+        </div>
+        <div class="tag-row">
+            @foreach (var service in Study.Services)
+            {
+                <span class="tag">@service</span>
+            }
+        </div>
+        <a class="text-link" href="/contact">Read the full story <Icon Name="arrow-right" /></a>
+    </div>
+</article>
+
+@code {
+    [Parameter, EditorRequired] public CaseStudy Study { get; set; } = default!;
+}

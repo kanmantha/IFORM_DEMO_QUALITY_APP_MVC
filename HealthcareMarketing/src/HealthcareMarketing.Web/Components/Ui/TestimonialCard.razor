@@ -1,0 +1,20 @@
+<article class="testimonial-card reveal">
+    <div class="stars" aria-label="5 out of 5 stars">
+        @for (var i = 0; i < 5; i++)
+        {
+            <Icon Name="star" />
+        }
+    </div>
+    <p class="quote-text">“@Testimonial.Quote”</p>
+    <div class="quote-author">
+        <span class="avatar @($"accent-{Testimonial.Accent}")">@Testimonial.Initials</span>
+        <span>
+            <strong>@Testimonial.Name</strong>
+            <small>@Testimonial.Role</small>
+        </span>
+    </div>
+</article>
+
+@code {
+    [Parameter, EditorRequired] public Testimonial Testimonial { get; set; } = default!;
+}

@@ -1,0 +1,64 @@
+# Render Blueprint for the MediVantage Blazor site.
+# When creating the Blueprint in Render, set Blueprint Path to HealthcareMarketing/render.yaml.
+# The existing MVC app and its root render.yaml are not modified.
+
+services:
+  # Internal API. Only the Web service can reach it over Render's private network.
+  - type: pserv
+    name: medivantage-api
+    runtime: docker
+    rootDir: HealthcareMarketing
+    dockerfilePath: src/HealthcareMarketing.Api/Dockerfile
+    dockerContext: .
+    region: singapore
+    plan: 0.5c-512mb
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: ASPNETCORE_URLS
+        value: http://+:8080
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: ConnectionStrings__MarketingDb
+        value: Data Source=/data/marketing.db
+      - fromGroup: medivantage-config
+    disk:
+      name: medivantage-data
+      mountPath: /data
+    buildFilter:
+      paths:
+        - HealthcareMarketing/**
+
+  # Public website. Talks to the private API through ApiSettings__BaseUrl.
+  - type: web
+    name: medivantage-web
+    runtime: docker
+    rootDir: HealthcareMarketing
+    dockerfilePath: src/HealthcareMarketing.Web/Dockerfile
+    dockerContext: .
+    region: singapore
+    plan: 0.5c-512mb
+    healthCheckPath: /
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: ASPNETCORE_URLS
+        value: http://+:8080
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: ApiSettings__BaseUrl
+        fromService:
+          name: medivantage-api
+          type: pserv
+          property: hostport
+      - fromGroup: medivantage-config
+    buildFilter:
+      paths:
+        - HealthcareMarketing/**
+
+# Shared secrets. Render generates one strong admin key and injects it into both services.
+envVarGroups:
+  - name: medivantage-config
+    envVars:
+      - key: Admin__ApiKey
+        generateValue: true

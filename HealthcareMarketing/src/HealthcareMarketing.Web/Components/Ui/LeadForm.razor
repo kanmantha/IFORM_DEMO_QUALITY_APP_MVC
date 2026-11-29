@@ -1,0 +1,121 @@
+@inject ApiClient Api
+
+@if (submitted)
+{
+    <div class="form-success reveal" role="status">
+        <span class="success-mark"><Icon Name="check" /></span>
+        <h3>Thanks, @firstName!</h3>
+        <p>Your enquiry is with our team. A healthcare growth specialist will reach out within one business day.</p>
+        <button type="button" class="btn btn-outline" @onclick="Reset">Send another enquiry</button>
+    </div>
+}
+else
+{
+    <EditForm Model="model" OnValidSubmit="SubmitAsync" class="lead-form">
+        <DataAnnotationsValidator />
+        <div class="form-row">
+            <label>
+                <span>Your name *</span>
+                <InputText @bind-Value="model.Name" placeholder="Dr. Ananya Sharma" />
+                <ValidationMessage For="@(() => model.Name)" />
+            </label>
+            <label>
+                <span>Work email *</span>
+                <InputText @bind-Value="model.Email" placeholder="you@clinic.com" />
+                <ValidationMessage For="@(() => model.Email)" />
+            </label>
+        </div>
+        <div class="form-row">
+            <label>
+                <span>Phone</span>
+                <InputText @bind-Value="model.Phone" placeholder="+91 98765 43210" />
+                <ValidationMessage For="@(() => model.Phone)" />
+            </label>
+            <label>
+                <span>Clinic / hospital</span>
+                <InputText @bind-Value="model.Practice" placeholder="Your practice name" />
+            </label>
+        </div>
+        <label>
+            <span>What do you need help with?</span>
+            <InputSelect @bind-Value="model.Service">
+                <option value="">Choose a service</option>
+                @foreach (var service in ContentCatalog.Services)
+                {
+                    <option value="@service.Title">@service.Title</option>
+                }
+                <option value="Something else">Something else</option>
+            </InputSelect>
+        </label>
+        <label>
+            <span>Tell us a little about your goals</span>
+            <InputTextArea @bind-Value="model.Message" rows="5" placeholder="I'd like to know how we can get more patients from local search..." />
+            <ValidationMessage For="@(() => model.Message)" />
+        </label>
+
+        @if (!string.IsNullOrWhiteSpace(errorMessage))
+        {
+            <div class="form-error" role="alert"><Icon Name="close" /> @errorMessage</div>
+        }
+
+        <button class="btn btn-primary btn-full" type="submit" disabled="@isSubmitting">
+            @if (isSubmitting)
+            {
+                <span class="btn-spinner"></span> <span>Sending…</span>
+            }
+            else
+            {
+                <span>Send my enquiry</span> <Icon Name="arrow-right" />
+            }
+        </button>
+        <p class="form-note"><Icon Name="lock" /> Your details stay confidential. No spam, ever.</p>
+    </EditForm>
+}
+
+@code {
+    [Parameter] public string? Plan { get; set; }
+
+    private CreateLeadRequest model = new();
+    private bool isSubmitting;
+    private bool submitted;
+    private string firstName = string.Empty;
+    private string? errorMessage;
+
+    protected override void OnInitialized() => ApplyPlan();
+
+    private async Task SubmitAsync()
+    {
+        isSubmitting = true;
+        errorMessage = null;
+
+        var response = await Api.PostAsync<LeadResult>("/api/leads", model);
+
+        if (response.Ok)
+        {
+            firstName = model.Name.Split(' ').FirstOrDefault() ?? "there";
+            submitted = true;
+        }
+        else
+        {
+            errorMessage = response.Error ?? "We couldn't send your enquiry. Please try again.";
+        }
+
+        isSubmitting = false;
+    }
+
+    private void Reset()
+    {
+        model = new CreateLeadRequest();
+        ApplyPlan();
+        submitted = false;
+        errorMessage = null;
+    }
+
+    private void ApplyPlan()
+    {
+        if (!string.IsNullOrWhiteSpace(Plan))
+        {
+            model.Message = $"I'm interested in {Plan}.";
+        }
+    }
+}

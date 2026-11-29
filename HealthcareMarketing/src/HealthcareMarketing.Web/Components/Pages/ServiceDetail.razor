@@ -1,0 +1,63 @@
+@page "/services/{Slug}"
+@layout MainLayout
+<PageTitle>@(service?.Title ?? "Service") | MediVantage</PageTitle>
+
+@if (service is null)
+{
+    <PageHero Eyebrow="404" Title="That service doesn't exist" Description="Let's get you back to the services we actually offer." />
+    <section class="section"><div class="container"><a class="btn btn-primary" href="/services">Browse all services <Icon Name="arrow-right" /></a></div></section>
+}
+else
+{
+    <PageHero Eyebrow="Service" Title="@service!.Title" Description="@service!.ShortDescription" Accent="@service!.Accent">
+        <div class="hero-actions"><a class="btn btn-primary" href="/contact">Get started <Icon Name="arrow-right" /></a><a class="btn btn-ghost" href="/services">All services</a></div>
+    </PageHero>
+
+    <section class="section detail-section">
+        <div class="container detail-grid">
+            <div class="detail-main reveal">
+                <span class="eyebrow"><i></i>What we do</span>
+                <h2>Built around patient decisions, not marketing trends.</h2>
+                <p class="lead-paragraph">@service!.Description</p>
+                <h3>What's included</h3>
+                <div class="check-grid">
+                    @foreach (var feature in service!.Features)
+                    {
+                        <div class="check-item"><Icon Name="check-circle" /> @feature</div>
+                    }
+                </div>
+            </div>
+            <aside class="detail-aside reveal">
+                <span class="aside-icon @($"accent-{service!.Accent}")"><Icon Name="@service!.Icon" /></span>
+                <h3>Your deliverables</h3>
+                <ul>
+                    @foreach (var deliverable in service!.Deliverables)
+                    {
+                        <li><Icon Name="check" /> @deliverable</li>
+                    }
+                </ul>
+                <div class="aside-foot"><Icon Name="clock" /> @service!.Duration</div>
+            </aside>
+        </div>
+    </section>
+
+    <section class="section related-section">
+        <div class="container">
+            <SectionHeading Eyebrow="Keep exploring" Title="Services that work well together" />
+            <div class="service-grid service-grid-small">
+                @foreach (var related in ContentCatalog.Services.Where(s => s.Slug != service!.Slug).Take(3))
+                {
+                    <ServiceCard Service="related" />
+                }
+            </div>
+        </div>
+    </section>
+
+    <CtaBand Title="@($"Ready to grow with {service!.Title.ToLowerInvariant()}?")" Description="Get a tailored recommendation and a clear next step — free of charge." />
+}
+
+@code {
+    [Parameter] public string Slug { get; set; } = string.Empty;
+
+    private ServiceItem? service => ContentCatalog.FindService(Slug);
+}

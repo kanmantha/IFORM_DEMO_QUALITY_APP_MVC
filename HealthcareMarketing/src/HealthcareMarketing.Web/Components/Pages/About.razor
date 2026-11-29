@@ -1,0 +1,46 @@
+@page "/about"
+@layout MainLayout
+<PageTitle>About us | MediVantage</PageTitle>
+
+<PageHero Eyebrow="Who we are" Title="A healthcare marketing team that actually understands healthcare" Description="We're a small, senior team of strategists, designers and performance specialists. We work only in healthcare — because it deserves better than generic marketing." Accent="teal" />
+
+<section class="section story-section">
+    <div class="container story-grid">
+        <div class="story-art reveal">
+            <div class="story-card story-card-one"><Icon Name="heart" /><strong>Care first</strong><small>Every decision starts with the patient.</small></div>
+            <div class="story-card story-card-two"><Icon Name="chart" /><strong>Proof over promises</strong><small>We report what actually happened.</small></div>
+            <div class="story-center"><span>MV</span></div>
+        </div>
+        <div class="story-copy">
+            <span class="eyebrow"><i></i>Our story</span>
+            <h2>We got tired of watching great doctors stay invisible.</h2>
+            <p>MediVantage was born from a simple observation: brilliant clinicians were losing patients to competitors with better websites, clearer messages and smarter marketing — not better medicine.</p>
+            <p>So we built a team that speaks both languages. We understand search, ads and conversion, but we also understand medical ethics, patient anxiety and the responsibility that comes with healthcare communication.</p>
+            <p>Today we partner with doctors, clinics and hospitals across India to build growth that is measurable, sustainable and worthy of the trust patients place in them.</p>
+            <a class="btn btn-outline" href="/contact">Meet the team <Icon Name="arrow-right" /></a>
+        </div>
+    </div>
+</section>
+
+<section class="section values-section">
+    <div class="container">
+        <SectionHeading Eyebrow="What we believe" Title="Four principles we never compromise on" Center="true" />
+        <div class="value-grid">
+            <div class="value-card reveal"><span><Icon Name="shield" /></span><h3>Ethics over shortcuts</h3><p>We never use misleading claims, fake reviews or fear-based messaging. Your reputation is too important.</p></div>
+            <div class="value-card reveal"><span><Icon Name="heart" /></span><h3>Patients over metrics</h3><p>A ranking only matters if it brings the right person to the right care at the right time.</p></div>
+            <div class="value-card reveal"><span><Icon Name="chart" /></span><h3>Clarity over complexity</h3><p>You'll always know what we're doing, what it costs and what it produced.</p></div>
+            <div class="value-card reveal"><span><Icon Name="trending" /></span><h3>Progress over perfection</h3><p>We launch, measure and improve. Momentum beats waiting for the perfect plan.</p></div>
+        </div>
+    </div>
+</section>
+
+<section class="section stats-section">
+    <div class="container stats-grid">
+        @foreach (var stat in ContentCatalog.Stats)
+        {
+            <div class="stat-card reveal"><strong data-count="@stat.Value">@stat.Value</strong><span>@stat.Label</span><small>@stat.Detail</small></div>
+        }
+    </div>
+</section>
+
+<CtaBand Title="Let's build something trustworthy together" Description="Bring us your goals. We'll bring the strategy, the care and the receipts." />

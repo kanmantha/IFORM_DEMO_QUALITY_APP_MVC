@@ -1,0 +1,24 @@
+@page "/blog"
+@layout MainLayout
+<PageTitle>Insights | MediVantage</PageTitle>
+
+<PageHero Eyebrow="Insights" Title="Ideas that move healthcare marketing forward" Description="Practical playbooks, honest observations and small experiments from the team behind the campaigns." Accent="green" />
+
+<section class="section">
+    <div class="container">
+        <div class="post-grid post-grid-all">
+            @foreach (var post in ContentCatalog.Posts)
+            {
+                <a class="post-card reveal" href="/blog/@post.Slug">
+                    <span class="post-visual @($"accent-{post.Accent}")"><Icon Name="pen" /></span>
+                    <span class="post-category">@post.Category</span>
+                    <h3>@post.Title</h3>
+                    <p>@post.Excerpt</p>
+                    <span class="post-meta">@post.ReadTime · @post.Published</span>
+                </a>
+            }
+        </div>
+    </div>
+</section>
+
+<CtaBand Title="Want these ideas applied to your practice?" Description="Get a free audit and a clear, prioritised roadmap from our healthcare team." />

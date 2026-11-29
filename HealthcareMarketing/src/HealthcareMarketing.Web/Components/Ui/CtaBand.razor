@@ -1,0 +1,23 @@
+<section class="cta-band reveal">
+    <div class="cta-orb cta-orb-one"></div>
+    <div class="cta-orb cta-orb-two"></div>
+    <div class="container cta-inner">
+        <div>
+            <span class="eyebrow"><i></i>@Eyebrow</span>
+            <h2>@Title</h2>
+            <p>@Description</p>
+        </div>
+        <div class="cta-actions">
+            <a class="btn btn-light" href="@PrimaryHref">@PrimaryLabel <Icon Name="arrow-right" /></a>
+            <a class="btn btn-ghost-light" href="tel:@ContentCatalog.PhoneHref"><Icon Name="phone" /> @ContentCatalog.Phone</a>
+        </div>
+    </div>
+</section>
+
+@code {
+    [Parameter] public string Eyebrow { get; set; } = "Let's talk";
+    [Parameter] public string Title { get; set; } = "Ready to grow your healthcare brand?";
+    [Parameter] public string Description { get; set; } = "Get a free, no-obligation growth audit from a healthcare marketing specialist.";
+    [Parameter] public string PrimaryHref { get; set; } = "/contact";
+    [Parameter] public string PrimaryLabel { get; set; } = "Get your free audit";
+}

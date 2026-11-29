@@ -1,0 +1,87 @@
+@page "/admin"
+@layout MainLayout
+<PageTitle>Admin | MediVantage</PageTitle>
+@inject ApiClient Api
+
+<PageHero Eyebrow="Internal" Title="Enquiries" Description="A lightweight view of consultation requests captured by the website." Accent="blue" />
+
+<section class="section admin-section">
+    <div class="container">
+        @if (!string.IsNullOrWhiteSpace(errorMessage))
+        {
+            <div class="form-error admin-error" role="alert"><Icon Name="close" /> @errorMessage</div>
+        }
+
+        <div class="admin-toolbar">
+            <span><Icon Name="lock" /> Protected with the configured admin key</span>
+            <button type="button" class="btn btn-sm btn-outline" @onclick="LoadAsync" disabled="@isLoading">
+                @if (isLoading) { <span class="btn-spinner"></span> }
+                Refresh
+            </button>
+        </div>
+
+        <div class="admin-stats">
+            <div><strong>@leads.Count</strong><span>Total enquiries</span></div>
+            <div><strong>@newLeads</strong><span>New</span></div>
+            <div><strong>@serviceAreas</strong><span>Service areas</span></div>
+        </div>
+
+        <div class="admin-block">
+            <h2>Recent enquiries</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Name</th><th>Contact</th><th>Service</th><th>Message</th><th>Received</th></tr></thead>
+                    <tbody>
+                        @if (leads.Count == 0)
+                        {
+                            <tr><td colspan="5" class="empty-row">No enquiries yet.</td></tr>
+                        }
+                        @foreach (var lead in leads)
+                        {
+                            <tr>
+                                <td><strong>@lead.Name</strong><small>@lead.Practice</small></td>
+                                <td><a href="mailto:@lead.Email">@lead.Email</a><small>@lead.Phone</small></td>
+                                <td>@(lead.Service ?? "—")</td>
+                                <td class="message-cell">@(lead.Message ?? "—")</td>
+                                <td>@lead.SubmittedAt.ToString("dd MMM, HH:mm")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+
+@code {
+    private List<LeadRecord> leads = [];
+    private bool isLoading;
+    private string? errorMessage;
+    private int newLeads => leads.Count(x => x.Status == "New");
+    private int serviceAreas => leads
+        .Where(x => !string.IsNullOrWhiteSpace(x.Service))
+        .Select(x => x.Service!.Trim())
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .Count();
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        isLoading = true;
+        errorMessage = null;
+
+        var response = await Api.GetAsync<List<LeadRecord>>("/api/leads", admin: true);
+
+        if (response.Ok && response.Value is not null)
+        {
+            leads = response.Value;
+        }
+        else if (!string.IsNullOrWhiteSpace(response.Error))
+        {
+            errorMessage = response.Error;
+        }
+
+        isLoading = false;
+    }
+}

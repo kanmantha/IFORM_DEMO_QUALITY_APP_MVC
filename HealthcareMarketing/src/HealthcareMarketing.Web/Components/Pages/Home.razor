@@ -1,0 +1,211 @@
+﻿@page "/"
+@layout MainLayout
+<PageTitle>Home | MediVantage</PageTitle>
+
+<section class="hero">
+    <div class="hero-grid-bg"></div>
+    <div class="hero-orb hero-orb-a"></div>
+    <div class="hero-orb hero-orb-b"></div>
+    <div class="container hero-inner">
+        <div class="hero-copy">
+            <span class="eyebrow"><i></i>Healthcare digital marketing, reimagined</span>
+            <h1>More patients.<br /><span class="gradient-text">Less guesswork.</span></h1>
+            <p class="hero-lead">We help doctors, clinics and hospitals turn online visibility into real appointments — with ethical strategies, honest reporting and design patients actually trust.</p>
+            <div class="hero-actions">
+                <a class="btn btn-primary btn-lg" href="/contact">Get a free growth audit <Icon Name="arrow-right" /></a>
+                <a class="btn btn-ghost btn-lg" href="/case-studies"><Icon Name="play" /> See our results</a>
+            </div>
+            <div class="hero-proof">
+                <div class="avatar-stack">
+                    <span class="avatar accent-teal">RN</span>
+                    <span class="avatar accent-violet">ST</span>
+                    <span class="avatar accent-rose">VT</span>
+                    <span class="avatar accent-blue">JB</span>
+                </div>
+                <div>
+                    <div class="stars">@for (var i = 0; i < 5; i++) { <Icon Name="star" /> }</div>
+                    <small>Trusted by 200+ healthcare brands</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+            <div class="hero-ring"></div>
+            <div class="glass-card main-card reveal">
+                <div class="glass-card-head">
+                    <span class="dot-row"><i></i><i></i><i></i></span>
+                    <span>Patient enquiries</span>
+                </div>
+                <div class="big-number" data-count="1248">1248</div>
+                <div class="chart-bars">
+                    @for (var i = 0; i < 14; i++)
+                    {
+                        <span style="--h: @(28 + ((i * 37) % 68))%"></span>
+                    }
+                </div>
+                <div class="card-foot"><span class="pill positive"><Icon Name="trending" /> +38% this month</span></div>
+            </div>
+
+            <div class="glass-card rank-card reveal">
+                <span class="tiny-icon"><Icon Name="search" /></span>
+                <div><strong>#1</strong><small>/onco doctor near me</small></div>
+            </div>
+
+            <div class="glass-card appointment-card reveal">
+                <span class="tiny-icon accent-teal"><Icon Name="calendar" /></span>
+                <div><strong>New appointment</strong><small>Dr. Vidya · 10:30 AM</small></div>
+                <span class="live-dot"></span>
+            </div>
+
+            <div class="floating-chip chip-one"><Icon Name="heart" /> Patient-first</div>
+            <div class="floating-chip chip-two"><Icon Name="shield" /> Ethical by design</div>
+        </div>
+    </div>
+</section>
+
+<section class="logo-strip">
+    <div class="container">
+        <p>Trusted by doctors, clinics & hospitals across India</p>
+        <div class="logo-row">
+            @foreach (var client in ContentCatalog.Clients)
+            {
+                <span>@client</span>
+            }
+        </div>
+    </div>
+</section>
+
+<section class="section stats-section">
+    <div class="container stats-grid">
+        @foreach (var stat in ContentCatalog.Stats)
+        {
+            <div class="stat-card reveal">
+                <strong data-count="@stat.Value">@stat.Value</strong>
+                <span>@stat.Label</span>
+                <small>@stat.Detail</small>
+            </div>
+        }
+    </div>
+</section>
+
+<section class="section services-section">
+    <div class="container">
+        <div class="section-split">
+            <SectionHeading Eyebrow="What we do" Title="Everything you need to grow, in one place" Subtitle="Six connected disciplines that take a healthcare brand from invisible to indispensable." />
+            <a class="text-link section-link" href="/services">View all services <Icon Name="arrow-right" /></a>
+        </div>
+        <div class="service-grid">
+            @foreach (var service in ContentCatalog.Services)
+            {
+                <ServiceCard Service="service" />
+            }
+        </div>
+    </div>
+</section>
+
+<section class="section approach-section">
+    <div class="container approach-grid">
+        <div class="approach-visual reveal">
+            <div class="visual-panel">
+                <div class="visual-header"><Icon Name="bolt" /> The MediVantage method</div>
+                <div class="visual-line">
+                    <span class="step-num">01</span>
+                    <div><strong>Diagnose</strong><small>Find the gaps costing you patients</small></div>
+                </div>
+                <div class="visual-line">
+                    <span class="step-num">02</span>
+                    <div><strong>Design</strong><small>Build the journey patients trust</small></div>
+                </div>
+                <div class="visual-line">
+                    <span class="step-num">03</span>
+                    <div><strong>Distribute</strong><small>Show up where decisions happen</small></div>
+                </div>
+                <div class="visual-line">
+                    <span class="step-num">04</span>
+                    <div><strong>Deliver</strong><small>Optimise around booked appointments</small></div>
+                </div>
+            </div>
+            <span class="visual-badge"><Icon Name="shield" /> Compliance-first</span>
+        </div>
+        <div class="approach-copy">
+            <SectionHeading Eyebrow="Why us" Title="Built for healthcare. Built for outcomes." Subtitle="Generic marketing agencies chase impressions. We care about booked appointments, patient trust and long-term reputation." />
+            <div class="feature-list">
+                <div class="feature-item reveal"><span><Icon Name="heart" /></span><div><strong>Patient psychology expertise</strong><small>Every message is written for an anxious person making a real decision.</small></div></div>
+                <div class="feature-item reveal"><span><Icon Name="shield" /></span><div><strong>Ethical, compliant execution</strong><small>No misleading claims, no shortcuts, no risk to your medical reputation.</small></div></div>
+                <div class="feature-item reveal"><span><Icon Name="chart" /></span><div><strong>Radically transparent reporting</strong><small>See spend, enquiries and appointments in one clear dashboard.</small></div></div>
+                <div class="feature-item reveal"><span><Icon Name="user" /></span><div><strong>A dedicated human partner</strong><small>One account manager who knows your speciality and your goals.</small></div></div>
+            </div>
+            <a class="btn btn-outline" href="/about">Learn more about us <Icon Name="arrow-right" /></a>
+        </div>
+    </div>
+</section>
+
+<section class="section work-section">
+    <div class="container">
+        <div class="section-split">
+            <SectionHeading Eyebrow="Selected work" Title="Real growth, real healthcare brands" Subtitle="A few stories where strategy met care — and the numbers followed." />
+            <a class="text-link section-link" href="/case-studies">All case studies <Icon Name="arrow-right" /></a>
+        </div>
+        <div class="case-grid">
+            @foreach (var study in ContentCatalog.CaseStudies.Take(3))
+            {
+                <CaseStudyCard Study="study" />
+            }
+        </div>
+    </div>
+</section>
+
+<section class="section testimonial-section">
+    <div class="container">
+        <SectionHeading Eyebrow="Client voices" Title="Trusted by the people who matter most" Subtitle="Doctors and healthcare leaders who let the results speak." Center="true" />
+        <div class="testimonial-grid">
+            @foreach (var testimonial in ContentCatalog.Testimonials.Take(3))
+            {
+                <TestimonialCard Testimonial="testimonial" />
+            }
+        </div>
+        <div class="center-actions"><a class="btn btn-outline" href="/testimonials">Read more stories <Icon Name="arrow-right" /></a></div>
+    </div>
+</section>
+
+<section class="section pricing-teaser">
+    <div class="container">
+        <SectionHeading Eyebrow="Simple plans" Title="Growth programmes that scale with you" Subtitle="Transparent pricing. No lock-in surprises. Cancel or upgrade anytime." Center="true" />
+        <div class="plan-mini-grid">
+            @foreach (var package in ContentCatalog.Packages.Take(3))
+            {
+                <a class="plan-mini reveal @(package.Popular ? "is-popular" : "")" href="/pricing">
+                    @if (package.Popular) { <span class="plan-badge">Most popular</span> }
+                    <h3>@package.Name</h3>
+                    <strong>@package.PriceLabel</strong>
+                    <small>@package.BillingText</small>
+                    <p>@package.Tagline</p>
+                    <span class="text-link">See what's included <Icon Name="arrow-right" /></span>
+                </a>
+            }
+        </div>
+    </div>
+</section>
+
+<section class="section blog-teaser">
+    <div class="container">
+        <div class="section-split">
+            <SectionHeading Eyebrow="Insights" Title="Ideas for better healthcare marketing" Subtitle="Practical guidance from the team behind the campaigns." />
+            <a class="text-link section-link" href="/blog">View all insights <Icon Name="arrow-right" /></a>
+        </div>
+        <div class="post-grid">
+            @foreach (var post in ContentCatalog.Posts.Take(3))
+            {
+                <a class="post-card reveal" href="/blog/@post.Slug">
+                    <span class="post-visual @($"accent-{post.Accent}")"><Icon Name="pen" /></span>
+                    <span class="post-category">@post.Category</span>
+                    <h3>@post.Title</h3>
+                    <p>@post.Excerpt</p>
+                    <span class="post-meta">@post.ReadTime · @post.Published</span>
+                </a>
+            }
+        </div>
+    </div>
+</section>
+
+<CtaBand Title="Your next patient is already searching. Let's make sure they find you." Description="Get a free growth audit with clear, actionable ideas — no obligation, no jargon." />

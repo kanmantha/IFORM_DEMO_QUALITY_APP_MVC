@@ -1,0 +1,66 @@
+@page "/pricing"
+@layout MainLayout
+<PageTitle>Pricing | MediVantage</PageTitle>
+
+<PageHero Eyebrow="Plans & pricing" Title="Clear plans. Real growth. No surprises." Description="Tell us which programme fits your practice. We'll confirm scope and pricing together — no online checkout, no pressure." Accent="amber" />
+
+<section class="section pricing-section">
+    <div class="container">
+        <div class="pricing-grid">
+            @foreach (var package in ContentCatalog.Packages)
+            {
+                <article class="price-card reveal @(package.Popular ? "is-popular" : "")">
+                    @if (!string.IsNullOrWhiteSpace(package.Badge))
+                    {
+                        <span class="price-badge">@package.Badge</span>
+                    }
+                    <h3>@package.Name</h3>
+                    <p>@package.Tagline</p>
+                    <div class="price"><strong>@package.PriceLabel</strong><small>@package.BillingText</small></div>
+                    <a class="btn @(package.Popular ? "btn-primary" : "btn-outline") btn-full" href="@($"/contact?plan={Uri.EscapeDataString(package.Name)}")">
+                        Enquire about @package.Name <Icon Name="arrow-right" />
+                    </a>
+                    <ul class="price-features">
+                        @foreach (var feature in package.Features)
+                        {
+                            <li><Icon Name="check" /> @feature</li>
+                        }
+                    </ul>
+                </article>
+            }
+        </div>
+
+        <div class="pricing-assurance">
+            <span><Icon Name="phone" /> Talk to a real strategist</span>
+            <span><Icon Name="shield" /> No lock-in contracts</span>
+            <span><Icon Name="heart" /> Healthcare-specialist team</span>
+            <span><Icon Name="chart" /> Transparent reporting</span>
+        </div>
+    </div>
+</section>
+
+<section class="section faq-section">
+    <div class="container faq-grid">
+        <SectionHeading Eyebrow="Good to know" Title="Questions, answered." Subtitle="Still unsure? Book a free audit and we'll walk through it with you." />
+        <div class="faq-list">
+            <details class="faq-item reveal" open>
+                <summary>How do I get started?<Icon Name="chevron-down" /></summary>
+                <p>Pick a plan and send a short enquiry. We'll confirm the fit, agree the scope, and share a clear proposal before any work begins.</p>
+            </details>
+            <details class="faq-item reveal">
+                <summary>Can I switch plans later?<Icon Name="chevron-down" /></summary>
+                <p>Absolutely. Most clients start with a focused programme and expand once they see results. We'll recommend changes based on data, not upsell scripts.</p>
+            </details>
+            <details class="faq-item reveal">
+                <summary>Will I be charged online?<Icon Name="chevron-down" /></summary>
+                <p>No. This website does not process card details. Once we agree the scope, we'll share an invoice and payment details directly with you.</p>
+            </details>
+            <details class="faq-item reveal">
+                <summary>Do you work with all specialities?<Icon Name="chevron-down" /></summary>
+                <p>We work only with healthcare — doctors, clinics, hospitals and allied health brands. If patient trust matters to you, we speak your language.</p>
+            </details>
+        </div>
+    </div>
+</section>
+
+<CtaBand Title="Need a custom programme?" Description="Tell us about your practice and goals. We'll build a plan around your reality, not a template." />
