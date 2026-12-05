@@ -33,6 +33,46 @@ services:
         value: Production
       - key: APP_RELEASE
         value: "2026-09-16-1"
+  # IFormQuality + Salesforce integration deployment.
+  # Salesforce secrets are intentionally not stored in the Blueprint; set them in
+  # the Render dashboard (Environment tab) or let the Blueprint prompt for them.
+  - type: web
+    name: IformQuality_Salforce_Integration
+    runtime: docker
+    repo: https://github.com/kanmantha/IFORM_DEMO_QUALITY_APP_MVC
+    plan: free
+    branch: main
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: ConnectionStrings__DefaultConnection
+        fromDatabase:
+          name: iform-recovery-db
+          property: connectionString
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: APP_RELEASE
+        value: "2026-12-05-salesforce-1"
+      - key: Salesforce__Enabled
+        value: "true"
+      - key: Salesforce__LoginUrl
+        value: https://login.salesforce.com
+      - key: Salesforce__InstanceUrl
+        value: https://flow-agility-1060.my.salesforce.com
+      - key: Salesforce__ApiVersion
+        value: v62.0
+      - key: Salesforce__LaunchUrl
+        value: https://flow-agility-1060.lightning.force.com/lightning/page/home
+      - key: Salesforce__ClientId
+        sync: false
+      - key: Salesforce__ClientSecret
+        sync: false
+      - key: Salesforce__Username
+        sync: false
+      - key: Salesforce__Password
+        sync: false
+      - key: Salesforce__SecurityToken
+        sync: false
 
 databases:
   - name: iform-recovery-db

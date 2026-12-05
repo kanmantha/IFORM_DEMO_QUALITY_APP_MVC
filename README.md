@@ -43,6 +43,22 @@ delay days, cost escalation, submission status, client approval, remarks, change
 Excel-equivalent table view (Manager role) replicating every tracker column from the manual
 spreadsheet, with print/PDF export.
 
+### Salesforce Integration
+The app talks to the **Salesforce REST API** (OAuth 2.0) — it does not scrape the Lightning
+web page, because that page is a browser-only UI that requires an interactive login. The
+sidebar **SALESFORCE** section provides:
+
+- **Overview** — connection status, case/account/contact counts, recently modified cases.
+- **Cases** — search and filter; view, create, edit and delete (role-controlled).
+- **Accounts** — search, details, related contacts and cases.
+- **Contacts** — search, details and related cases.
+- **SOQL Explorer** — run read-only `SELECT` queries against any object (Manager/Admin).
+- **Open Salesforce** — deep-links to `https://flow-agility-1060.lightning.force.com/lightning/page/home`
+  in a new tab, and record pages link directly to their Lightning record view.
+
+Reads are open to any signed-in user. Creating/editing cases and the SOQL explorer require the
+**Manager** or **Admin** role; deleting a case requires **Admin**.
+
 ---
 
 ## Roles & Demo Accounts
@@ -61,6 +77,7 @@ spreadsheet, with print/PDF export.
 - **Entity Framework Core 10** + **Npgsql** (`Npgsql.EntityFrameworkCore.PostgreSQL`)
 - **PostgreSQL 16** database
 - **ASP.NET Core Identity** (cookie auth, roles)
+- **Salesforce REST API** (OAuth 2.0 Connected App, typed `HttpClient`)
 - **Bootstrap 5.3** + Bootstrap Icons + Chart.js (professional dark-sidebar UI)
 
 ---
@@ -96,14 +113,70 @@ Open `http://localhost:5088` (or the URL printed by `dotnet run`).
 
 ---
 
+## Salesforce Setup
+
+The integration is configured through the `Salesforce` section in `appsettings.json`. **Do not
+commit real credentials** — override the blank values with environment variables or user-secrets.
+
+### 1. Create a Connected App
+
+1. In Salesforce: **Setup → App Manager → New Connected App**.
+2. Enable **OAuth Settings**, add a callback URL (e.g.
+   `https://login.salesforce.com/services/oauth2/success`) and select the `api` and
+   `refresh_token` scopes.
+3. Enable one server-to-server flow:
+   - **Client Credentials Flow** — recommended for an API-only integration user. Set the
+     "Run As" user on the Connected App.
+   - **Username-Password Flow** — uses an integration user's password + security token.
+4. Save, wait for the Connected App to activate, then copy the **Consumer Key** (client id)
+   and **Consumer Secret**.
+
+### 2. Configure the app
+
+Use environment variables (works on Render/Azure/IIS) or `dotnet user-secrets` locally:
+
+```bash
+dotnet user-secrets set "Salesforce:ClientId" "<consumer-key>"
+dotnet user-secrets set "Salesforce:ClientSecret" "<consumer-secret>"
+dotnet user-secrets set "Salesforce:Username" "integration.user@example.com"
+dotnet user-secrets set "Salesforce:Password" "<password>"
+dotnet user-secrets set "Salesforce:SecurityToken" "<security-token>"
+```
+
+| Setting | Purpose |
+|---------|---------|
+| `Enabled` | Master switch for the integration. |
+| `LoginUrl` | OAuth host. `https://login.salesforce.com` (production) or `https://test.salesforce.com` (sandbox). |
+| `InstanceUrl` | REST host of the org, e.g. `https://flow-agility-1060.my.salesforce.com`. |
+| `ClientId` / `ClientSecret` | Connected App consumer key/secret. |
+| `Username` / `Password` / `SecurityToken` | Integration user for the username-password grant. Leave blank to use client credentials. |
+| `ApiVersion` | Salesforce REST API version (default `v62.0`). |
+| `TokenLifetimeMinutes` | How long a cached token is reused before re-authenticating. |
+| `LaunchUrl` | Lightning URL used by the "Open Salesforce" links. |
+
+> The Lightning host in the browser (`*.lightning.force.com`) is **not** the API host. The REST
+> API lives on your My Domain (`*.my.salesforce.com`), and that is what `InstanceUrl` must point to.
+
+### 3. Verify
+
+Sign in and open **Salesforce → Overview**. A green "Connected" status confirms the token and
+API access. If authentication fails, the exact Salesforce error (for example `invalid_client`,
+`INVALID_LOGIN`, or `API_DISABLED_FOR_ORG`) is shown on the page and logged by the app.
+
+> Required permissions: the integration user needs API access plus read/write on the objects you
+> use (Cases, Accounts, Contacts). Delete additionally needs the "Delete" object permission.
+
+---
+
 ## Project Structure
 
 ```
-Controllers/      Account, Home (dashboard), Queries, Products, Eot, Tracker
+Controllers/      Account, Home (dashboard), Queries, Products, Eot, Tracker, Salesforce
 Models/Entities/  AppUser, Project, SiteQuery, Product, EotRequest, EmailTemplate, comments/audit
-Models/ViewModels Login, dashboard, query CRUD, catalogue, tracker view models
+Models/Salesforce Salesforce OPTIONS + REST DTOs
+Models/ViewModels Login, dashboard, query CRUD, catalogue, tracker, Salesforce view models
 Data/             ApplicationDbContext (+ EF migrations)
-Services/         DbSeeder, EmailTemplateService, DateHelpers
+Services/         DbSeeder, EmailTemplateService, DateHelpers, Salesforce client/service
 Views/            Razor views per controller + shared professional layout
 wwwroot/          Bootstrap, Chart.js, custom CSS/JS, photo uploads
 ```
@@ -118,3 +191,14 @@ wwwroot/          Bootstrap, Chart.js, custom CSS/JS, photo uploads
 - `AuditLog` records every raise / status change / resolve / email / EOT action with user identity
   and timestamp (NFR-3).
 - Role-based access control is enforced at the controller/action level (NFR-5).
+
+---
+
+## BizTalk Server Sample
+
+A standalone BizTalk Server 2020 / Visual Studio 2019 sample application is included under
+[`samples/BizTalk/OrderProcessingSample`](samples/BizTalk/OrderProcessingSample/README.md).
+It demonstrates a file-to-file order-to-invoice flow with schemas, a map, an orchestration,
+port bindings, unit tests, and automated deployment scripts. It does not affect the ASP.NET Core app.
+Machine setup instructions are in [`INSTALL-BizTalk2020.md`](samples/BizTalk/OrderProcessingSample/INSTALL-BizTalk2020.md).
+

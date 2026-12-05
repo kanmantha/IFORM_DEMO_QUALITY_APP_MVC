@@ -1,0 +1,194 @@
+@model SalesforceAccountDetailsViewModel
+@{
+    ViewData["Title"] = Model.Account?.Name ?? "Account";
+    var account = Model.Account;
+
+    static string CaseStatusBadge(string? status) => status?.ToLowerInvariant() switch
+    {
+        "new" => "bg-secondary",
+        "working" => "bg-info text-dark",
+        "escalated" => "bg-danger",
+        "closed" => "bg-success",
+        _ => "bg-light text-dark border"
+    };
+
+    var address = string.Join(", ", new[]
+    {
+        account?.BillingStreet,
+        account?.BillingCity,
+        account?.BillingState,
+        account?.BillingPostalCode,
+        account?.BillingCountry
+    }.Where(part => !string.IsNullOrWhiteSpace(part)));
+}
+
+<div class="d-flex justify-content-between align-items-start mb-4 flex-wrap gap-2">
+    <div>
+        <div class="text-muted small mb-1">
+            <a asp-controller="Salesforce" asp-action="Accounts" class="text-decoration-none">
+                <i class="bi bi-arrow-left me-1"></i>Back to accounts
+            </a>
+        </div>
+        <h4 class="fw-bold mb-1">@account?.Name</h4>
+        <div class="text-muted small">
+            @if (!string.IsNullOrWhiteSpace(account?.Type))
+            {
+                <span class="badge bg-light text-dark border me-2">@account.Type</span>
+            }
+            @if (!string.IsNullOrWhiteSpace(account?.Industry))
+            {
+                <span class="badge bg-light text-dark border">@account.Industry</span>
+            }
+        </div>
+    </div>
+    @if (!string.IsNullOrWhiteSpace(account?.LightningUrl))
+    {
+        <a href="@account.LightningUrl" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary">
+            <i class="bi bi-box-arrow-up-right me-1"></i>Open in Salesforce
+        </a>
+    }
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-header"><i class="bi bi-info-circle me-2"></i>Account details</div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                    <span class="text-muted small">Phone</span>
+                    <span class="small">@(account?.Phone ?? "-")</span>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                    <span class="text-muted small">Website</span>
+                    <span class="small text-break text-end">@(account?.Website ?? "-")</span>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                    <span class="text-muted small">Employees</span>
+                    <span class="small">@(account?.NumberOfEmployees?.ToString("N0") ?? "-")</span>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                    <span class="text-muted small">Annual revenue</span>
+                    <span class="small">@(account?.AnnualRevenue?.ToString("N0") ?? "-")</span>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                    <span class="text-muted small">Owner</span>
+                    <span class="small">@(account?.Owner?.Name ?? "-")</span>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                    <span class="text-muted small">Billing address</span>
+                    <span class="small text-end">@(string.IsNullOrWhiteSpace(address) ? "-" : address)</span>
+                </div>
+                <div class="d-flex justify-content-between py-2">
+                    <span class="text-muted small">Last modified</span>
+                    <span class="small">@account?.LastModifiedDate?.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</span>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(account?.Description))
+                {
+                    <hr />
+                    <div class="small" style="white-space: pre-wrap;">@account.Description</div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-person-lines-fill me-2"></i>Contacts</span>
+                <span class="text-muted small">@Model.Contacts.Count</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Title</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var contact in Model.Contacts)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@contact.Name</td>
+                                <td>@(contact.Title ?? "-")</td>
+                                <td>
+                                    @if (!string.IsNullOrWhiteSpace(contact.Email))
+                                    {
+                                        <a href="mailto:@contact.Email">@contact.Email</a>
+                                    }
+                                    else
+                                    {
+                                        <span>-</span>
+                                    }
+                                </td>
+                                <td>@(contact.Phone ?? "-")</td>
+                                <td class="text-end">
+                                    <a asp-controller="Salesforce" asp-action="ContactDetails" asp-route-id="@contact.Id"
+                                       class="btn btn-sm btn-icon btn-outline-primary" title="Open">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                        @if (!Model.Contacts.Any())
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">No contacts for this account.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card table-card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-life-preserver me-2"></i>Cases</span>
+        <span class="text-muted small">@Model.Cases.Count</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Case #</th>
+                    <th>Subject</th>
+                    <th>Status</th>
+                    <th>Priority</th>
+                    <th>Owner</th>
+                    <th>Modified</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Cases)
+                {
+                    <tr>
+                        <td class="text-muted small">@item.CaseNumber</td>
+                        <td class="fw-semibold">@item.Subject</td>
+                        <td><span class="badge @CaseStatusBadge(item.Status)">@item.Status</span></td>
+                        <td>@(item.Priority ?? "-")</td>
+                        <td>@(item.Owner?.Name ?? "-")</td>
+                        <td class="text-muted small text-nowrap">@item.LastModifiedDate?.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                        <td class="text-end">
+                            <a asp-controller="Salesforce" asp-action="CaseDetails" asp-route-id="@item.Id"
+                               class="btn btn-sm btn-icon btn-outline-primary" title="Open">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Cases.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">No cases for this account.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

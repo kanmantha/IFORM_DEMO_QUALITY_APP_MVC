@@ -1,6 +1,8 @@
 using IFormQualityApp.Data;
 using IFormQualityApp.Models.Entities;
+using IFormQualityApp.Models.Salesforce;
 using IFormQualityApp.Services;
+using IFormQualityApp.Services.Salesforce;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -48,6 +50,18 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 
 builder.Services.AddAuthorization();
+
+// Salesforce REST API integration (Connected App + OAuth 2.0). Credentials are
+// read from the "Salesforce" configuration section, normally supplied through
+// environment variables or user-secrets so secrets never live in source control.
+builder.Services.Configure<SalesforceOptions>(
+    builder.Configuration.GetSection(SalesforceOptions.SectionName));
+builder.Services.AddMemoryCache();
+builder.Services.AddHttpClient();
+builder.Services.AddHttpClient("salesforce-auth");
+builder.Services.AddSingleton<SalesforceTokenProvider>();
+builder.Services.AddHttpClient<SalesforceClient>();
+builder.Services.AddScoped<SalesforceService>();
 
 // Periodically check for queries delayed over 7 days (alert) and over 30 days
 // (auto-email logged to the audit trail).

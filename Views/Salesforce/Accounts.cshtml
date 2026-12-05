@@ -1,0 +1,120 @@
+@model SalesforceAccountListViewModel
+@{
+    ViewData["Title"] = "Salesforce Accounts";
+}
+
+@functions {
+    static string WebsiteHref(string? site) =>
+        string.IsNullOrWhiteSpace(site) ? "#" :
+        site.StartsWith("http", StringComparison.OrdinalIgnoreCase) ? site : $"https://{site}";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+        <h4 class="fw-bold mb-1">Salesforce Accounts</h4>
+        <span class="text-muted">Customer and project accounts read live from Salesforce.</span>
+    </div>
+    <a asp-controller="Salesforce" asp-action="Index" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Overview
+    </a>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.Error))
+{
+    <div class="alert alert-danger" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>@Model.Error
+    </div>
+}
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" asp-controller="Salesforce" asp-action="Accounts" class="row g-3 align-items-end">
+            <div class="col-md-9">
+                <label class="form-label">Search</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                    <input type="text" name="search" value="@Model.Search" class="form-control"
+                           placeholder="Name, industry, billing city, website or phone..." />
+                </div>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1">
+                    <i class="bi bi-search me-1"></i>Search
+                </button>
+                <a asp-controller="Salesforce" asp-action="Accounts" class="btn btn-outline-secondary" title="Reset">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card table-card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-building me-2"></i>@Model.Accounts.Count Account(s)</span>
+        <span class="text-muted small">Sorted by name</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Type</th>
+                    <th>Industry</th>
+                    <th>Phone</th>
+                    <th>Website</th>
+                    <th>Billing City</th>
+                    <th>Country</th>
+                    <th>Owner</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Accounts)
+                {
+                    <tr>
+                        <td class="fw-semibold">@item.Name</td>
+                        <td>@(item.Type ?? "-")</td>
+                        <td>@(item.Industry ?? "-")</td>
+                        <td class="text-nowrap">@(item.Phone ?? "-")</td>
+                        <td class="text-nowrap">
+                            @if (!string.IsNullOrWhiteSpace(item.Website))
+                            {
+                                <a href="@WebsiteHref(item.Website)" target="_blank" rel="noopener noreferrer">@item.Website</a>
+                            }
+                            else
+                            {
+                                <span>-</span>
+                            }
+                        </td>
+                        <td>@(item.BillingCity ?? "-")</td>
+                        <td>@(item.BillingCountry ?? "-")</td>
+                        <td>@(item.Owner?.Name ?? "-")</td>
+                        <td class="text-end text-nowrap">
+                            <a asp-controller="Salesforce" asp-action="AccountDetails" asp-route-id="@item.Id"
+                               class="btn btn-sm btn-icon btn-outline-primary" title="Open">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            @if (!string.IsNullOrWhiteSpace(item.LightningUrl))
+                            {
+                                <a href="@item.LightningUrl" target="_blank" rel="noopener noreferrer"
+                                   class="btn btn-sm btn-icon btn-outline-secondary" title="Open in Salesforce">
+                                    <i class="bi bi-box-arrow-up-right"></i>
+                                </a>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Accounts.Any())
+                {
+                    <tr>
+                        <td colspan="9" class="text-center text-muted py-5">
+                            <i class="bi bi-inbox display-6 d-block mb-2"></i>
+                            No accounts match your search.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

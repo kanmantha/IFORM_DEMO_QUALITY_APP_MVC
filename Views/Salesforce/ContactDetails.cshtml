@@ -1,0 +1,149 @@
+@model SalesforceContactDetailsViewModel
+@{
+    ViewData["Title"] = Model.Contact?.Name ?? "Contact";
+    var contact = Model.Contact;
+
+    static string CaseStatusBadge(string? status) => status?.ToLowerInvariant() switch
+    {
+        "new" => "bg-secondary",
+        "working" => "bg-info text-dark",
+        "escalated" => "bg-danger",
+        "closed" => "bg-success",
+        _ => "bg-light text-dark border"
+    };
+}
+
+<div class="d-flex justify-content-between align-items-start mb-4 flex-wrap gap-2">
+    <div>
+        <div class="text-muted small mb-1">
+            <a asp-controller="Salesforce" asp-action="Contacts" class="text-decoration-none">
+                <i class="bi bi-arrow-left me-1"></i>Back to contacts
+            </a>
+        </div>
+        <h4 class="fw-bold mb-1">@contact?.Name</h4>
+        <div class="text-muted small">
+            @if (!string.IsNullOrWhiteSpace(contact?.Title))
+            {
+                <span class="me-3"><i class="bi bi-briefcase me-1"></i>@contact.Title</span>
+            }
+            @if (!string.IsNullOrWhiteSpace(contact?.Account?.Name))
+            {
+                <span><i class="bi bi-building me-1"></i>@contact.Account.Name</span>
+            }
+        </div>
+    </div>
+    @if (!string.IsNullOrWhiteSpace(contact?.LightningUrl))
+    {
+        <a href="@contact.LightningUrl" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary">
+            <i class="bi bi-box-arrow-up-right me-1"></i>Open in Salesforce
+        </a>
+    }
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-header"><i class="bi bi-info-circle me-2"></i>Contact details</div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                    <span class="text-muted small">Email</span>
+                    <span class="small text-break text-end">
+                        @if (!string.IsNullOrWhiteSpace(contact?.Email))
+                        {
+                            <a href="mailto:@contact.Email">@contact.Email</a>
+                        }
+                        else
+                        {
+                            <span>-</span>
+                        }
+                    </span>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                    <span class="text-muted small">Phone</span>
+                    <span class="small">@(contact?.Phone ?? "-")</span>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                    <span class="text-muted small">Mobile</span>
+                    <span class="small">@(contact?.MobilePhone ?? "-")</span>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                    <span class="text-muted small">Department</span>
+                    <span class="small">@(contact?.Department ?? "-")</span>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                    <span class="text-muted small">Account</span>
+                    <span class="small text-end">
+                        @if (!string.IsNullOrWhiteSpace(contact?.AccountId))
+                        {
+                            <a asp-controller="Salesforce" asp-action="AccountDetails" asp-route-id="@contact.AccountId"
+                               class="text-decoration-none">@(contact.Account?.Name ?? contact.AccountId)</a>
+                        }
+                        else
+                        {
+                            <span>-</span>
+                        }
+                    </span>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                    <span class="text-muted small">Mailing city</span>
+                    <span class="small">@(contact?.MailingCity ?? "-")</span>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                    <span class="text-muted small">Country</span>
+                    <span class="small">@(contact?.MailingCountry ?? "-")</span>
+                </div>
+                <div class="d-flex justify-content-between py-2">
+                    <span class="text-muted small">Last modified</span>
+                    <span class="small">@contact?.LastModifiedDate?.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-life-preserver me-2"></i>Cases</span>
+                <span class="text-muted small">@Model.Cases.Count</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Case #</th>
+                            <th>Subject</th>
+                            <th>Status</th>
+                            <th>Priority</th>
+                            <th>Modified</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Cases)
+                        {
+                            <tr>
+                                <td class="text-muted small">@item.CaseNumber</td>
+                                <td class="fw-semibold">@item.Subject</td>
+                                <td><span class="badge @CaseStatusBadge(item.Status)">@item.Status</span></td>
+                                <td>@(item.Priority ?? "-")</td>
+                                <td class="text-muted small text-nowrap">@item.LastModifiedDate?.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                                <td class="text-end">
+                                    <a asp-controller="Salesforce" asp-action="CaseDetails" asp-route-id="@item.Id"
+                                       class="btn btn-sm btn-icon btn-outline-primary" title="Open">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                        @if (!Model.Cases.Any())
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">No cases for this contact.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

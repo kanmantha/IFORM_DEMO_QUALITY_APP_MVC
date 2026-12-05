@@ -1,0 +1,289 @@
+@model SalesforceDashboardViewModel
+@{
+    ViewData["Title"] = "Salesforce";
+}
+
+@functions {
+    static string CaseStatusBadge(string? status) => status?.ToLowerInvariant() switch
+    {
+        "new" => "bg-secondary",
+        "working" => "bg-info text-dark",
+        "escalated" => "bg-danger",
+        "closed" => "bg-success",
+        _ => "bg-light text-dark border"
+    };
+
+    static string PriorityBadge(string? priority) => priority?.ToLowerInvariant() switch
+    {
+        "high" => "bg-danger",
+        "medium" => "bg-warning text-dark",
+        "low" => "bg-success",
+        _ => "bg-light text-dark border"
+    };
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+        <h4 class="fw-bold mb-1">Salesforce</h4>
+        <span class="text-muted">Live data from your Salesforce org via the REST API.</span>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-controller="Salesforce" asp-action="Cases" class="btn btn-outline-secondary">
+            <i class="bi bi-life-preserver me-1"></i>Cases
+        </a>
+        <a href="@Model.LaunchUrl" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+            <i class="bi bi-box-arrow-up-right me-1"></i>Open Salesforce
+        </a>
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.Error))
+{
+    <div class="alert alert-danger d-flex align-items-start" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>
+        <div>
+            <strong>Salesforce is not reachable right now.</strong>
+            <div class="small mt-1">@Model.Error</div>
+        </div>
+    </div>
+}
+
+@if (Model.Warnings.Any())
+{
+    <div class="alert alert-warning" role="alert">
+        <div class="fw-semibold mb-1"><i class="bi bi-info-circle me-2"></i>Some objects could not be read</div>
+        <ul class="mb-0 small">
+            @foreach (var warning in Model.Warnings.Take(5))
+            {
+                <li>@warning</li>
+            }
+        </ul>
+    </div>
+}
+
+@if (!Model.IsConfigured)
+{
+    <div class="card mb-4">
+        <div class="card-header"><i class="bi bi-plug me-2"></i>Connect your Salesforce org</div>
+        <div class="card-body">
+            <p class="text-muted">
+                The Salesforce Lightning URL you use in a browser is a user interface. This application talks to the
+                <strong>Salesforce REST API</strong> instead, so it needs OAuth credentials from a Connected App.
+            </p>
+
+            @if (Model.MissingSettings.Any())
+            {
+                <div class="alert alert-warning py-2">
+                    <strong>Missing settings:</strong>
+                    <span>@string.Join(", ", Model.MissingSettings)</span>
+                </div>
+            }
+
+            <h6 class="fw-bold mt-3">1. Create a Connected App in Salesforce</h6>
+            <ol class="small text-muted">
+                <li>Setup &rarr; App Manager &rarr; <strong>New Connected App</strong>.</li>
+                <li>Enable <strong>OAuth Settings</strong> and add a callback URL (for example <code>https://login.salesforce.com/services/oauth2/success</code>).</li>
+                <li>Select the <code>api</code> and <code>refresh_token</code> scopes (and <code>web</code> if you use the browser flow).</li>
+                <li>Enable the <strong>Client Credentials Flow</strong> or <strong>Username-Password Flow</strong> for server-to-server access.</li>
+                <li>After saving, copy the <strong>Consumer Key</strong> (client id) and <strong>Consumer Secret</strong>.</li>
+            </ol>
+
+            <h6 class="fw-bold mt-3">2. Add the values as environment variables</h6>
+            <p class="small text-muted mb-2">
+                Keep secrets out of source control. On the host (Render/Azure/IIS) add the following,
+                or use <code>dotnet user-secrets</code> locally.
+            </p>
+            <pre class="bg-light border rounded p-3 small mb-0">Salesforce__Enabled=true
+Salesforce__ClientId=your-consumer-key
+Salesforce__ClientSecret=your-consumer-secret
+Salesforce__Username=integration.user@flow-agility-1060.com
+Salesforce__Password=your-password
+Salesforce__SecurityToken=your-security-token
+Salesforce__InstanceUrl=https://flow-agility-1060.my.salesforce.com</pre>
+
+            <p class="small text-muted mt-3 mb-0">
+                <i class="bi bi-info-circle me-1"></i>
+                For the client-credentials flow, leave <code>Username</code> and <code>Password</code> blank and run
+                the Connected App as an API-only integration user.
+                API versions are configurable with <code>Salesforce__ApiVersion</code> (currently
+                <code>@Model.ApiVersion</code>).
+            </p>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-2">
+            <div class="stat-card">
+                <div class="stat-icon blue"><i class="bi bi-life-preserver"></i></div>
+                <div>
+                    <div class="stat-value">@Model.TotalCases</div>
+                    <div class="stat-label">Total Cases</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-2">
+            <div class="stat-card">
+                <div class="stat-icon amber"><i class="bi bi-hourglass-split"></i></div>
+                <div>
+                    <div class="stat-value">@Model.OpenCases</div>
+                    <div class="stat-label">Open Cases</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-2">
+            <div class="stat-card">
+                <div class="stat-icon green"><i class="bi bi-check2-circle"></i></div>
+                <div>
+                    <div class="stat-value">@Model.ClosedCases</div>
+                    <div class="stat-label">Closed Cases</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-2">
+            <div class="stat-card">
+                <div class="stat-icon purple"><i class="bi bi-building"></i></div>
+                <div>
+                    <div class="stat-value">@Model.AccountCount</div>
+                    <div class="stat-label">Accounts</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-2">
+            <div class="stat-card">
+                <div class="stat-icon blue"><i class="bi bi-person-lines-fill"></i></div>
+                <div>
+                    <div class="stat-value">@Model.ContactCount</div>
+                    <div class="stat-label">Contacts</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-2">
+            <div class="stat-card">
+                <div class="stat-icon @(Model.Connection.Connected ? "green" : "red")">
+                    <i class="bi @(Model.Connection.Connected ? "bi-wifi" : "bi-wifi-off")"></i>
+                </div>
+                <div>
+                    <div class="stat-value" style="font-size:1.05rem;">@(Model.Connection.Connected ? "Connected" : "Offline")</div>
+                    <div class="stat-label">API Status</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card table-card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-clock-history me-2"></i>Recently Modified Cases</span>
+                    <a asp-controller="Salesforce" asp-action="Cases" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Case #</th>
+                                <th>Subject</th>
+                                <th>Account</th>
+                                <th>Status</th>
+                                <th>Priority</th>
+                                <th>Modified</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.RecentCases)
+                            {
+                                <tr>
+                                    <td class="text-muted small">@item.CaseNumber</td>
+                                    <td class="fw-semibold">@item.Subject</td>
+                                    <td>@(item.Account?.Name ?? "-")</td>
+                                    <td><span class="badge @CaseStatusBadge(item.Status)">@item.Status</span></td>
+                                    <td><span class="badge @PriorityBadge(item.Priority)">@item.Priority</span></td>
+                                    <td class="text-muted small">@item.LastModifiedDate?.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td class="text-nowrap">
+                                        <a asp-controller="Salesforce" asp-action="CaseDetails" asp-route-id="@item.Id"
+                                           class="btn btn-sm btn-icon btn-outline-primary" title="Open">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        @if (!string.IsNullOrWhiteSpace(item.LightningUrl))
+                                        {
+                                            <a href="@item.LightningUrl" target="_blank" rel="noopener noreferrer"
+                                               class="btn btn-sm btn-icon btn-outline-secondary" title="Open in Salesforce">
+                                                <i class="bi bi-box-arrow-up-right"></i>
+                                            </a>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                            @if (!Model.RecentCases.Any())
+                            {
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted py-5">
+                                        <i class="bi bi-inbox display-6 d-block mb-2"></i>
+                                        No cases returned from Salesforce.
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card mb-4">
+                <div class="card-header"><i class="bi bi-hdd-network me-2"></i>Connection</div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between py-1 border-bottom">
+                        <span class="text-muted small">Status</span>
+                        <span class="badge @(Model.Connection.Connected ? "bg-success" : "bg-danger")">
+                            @(Model.Connection.Connected ? "Connected" : "Not connected")
+                        </span>
+                    </div>
+                    <div class="d-flex justify-content-between py-1 border-bottom">
+                        <span class="text-muted small">Instance</span>
+                        <span class="small text-break text-end">@(Model.Connection.InstanceUrl ?? "-")</span>
+                    </div>
+                    <div class="d-flex justify-content-between py-1 border-bottom">
+                        <span class="text-muted small">API version</span>
+                        <span class="small">@Model.ApiVersion</span>
+                    </div>
+                    <div class="d-flex justify-content-between py-1 border-bottom">
+                        <span class="text-muted small">User</span>
+                        <span class="small text-end">@(Model.Connection.DisplayName ?? Model.Connection.UserId ?? "-")</span>
+                    </div>
+                    <div class="d-flex justify-content-between py-1">
+                        <span class="text-muted small">Org id</span>
+                        <span class="small text-break text-end">@(Model.Connection.OrgId ?? "-")</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><i class="bi bi-lightning-charge me-2"></i>Quick links</div>
+                <div class="list-group list-group-flush">
+                    <a asp-controller="Salesforce" asp-action="Cases" class="list-group-item list-group-item-action">
+                        <i class="bi bi-life-preserver me-2 text-primary"></i>Cases
+                    </a>
+                    <a asp-controller="Salesforce" asp-action="Accounts" class="list-group-item list-group-item-action">
+                        <i class="bi bi-building me-2 text-primary"></i>Accounts
+                    </a>
+                    <a asp-controller="Salesforce" asp-action="Contacts" class="list-group-item list-group-item-action">
+                        <i class="bi bi-person-lines-fill me-2 text-primary"></i>Contacts
+                    </a>
+                    @if (Model.IsManager)
+                    {
+                        <a asp-controller="Salesforce" asp-action="Soql" class="list-group-item list-group-item-action">
+                            <i class="bi bi-terminal me-2 text-primary"></i>SOQL Explorer
+                        </a>
+                    }
+                    <a href="@Model.LaunchUrl" target="_blank" rel="noopener noreferrer" class="list-group-item list-group-item-action">
+                        <i class="bi bi-box-arrow-up-right me-2 text-primary"></i>Open Salesforce Lightning
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+}

@@ -1,0 +1,142 @@
+@model SalesforceCase
+@{
+    ViewData["Title"] = $"Case {Model.CaseNumber}";
+    var canWrite = ViewData["CanWrite"] as bool? ?? false;
+    var canDelete = ViewData["CanDelete"] as bool? ?? false;
+    var statusBadge = Model.Status?.ToLowerInvariant() switch
+    {
+        "new" => "bg-secondary",
+        "working" => "bg-info text-dark",
+        "escalated" => "bg-danger",
+        "closed" => "bg-success",
+        _ => "bg-light text-dark border"
+    };
+}
+
+<div class="d-flex justify-content-between align-items-start mb-4 flex-wrap gap-2">
+    <div>
+        <div class="text-muted small mb-1">
+            <a asp-controller="Salesforce" asp-action="Cases" class="text-decoration-none">
+                <i class="bi bi-arrow-left me-1"></i>Back to cases
+            </a>
+        </div>
+        <h4 class="fw-bold mb-1">@Model.Subject</h4>
+        <div class="text-muted small">
+            <span class="me-3"><i class="bi bi-hash me-1"></i>@Model.CaseNumber</span>
+            <span class="badge @statusBadge">@Model.Status</span>
+        </div>
+    </div>
+    <div class="d-flex gap-2">
+        @if (canWrite)
+        {
+            <a asp-controller="Salesforce" asp-action="CaseEdit" asp-route-id="@Model.Id" class="btn btn-primary">
+                <i class="bi bi-pencil-square me-1"></i>Edit
+            </a>
+        }
+        @if (!string.IsNullOrWhiteSpace(Model.LightningUrl))
+        {
+            <a href="@Model.LightningUrl" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary">
+                <i class="bi bi-box-arrow-up-right me-1"></i>Open in Salesforce
+            </a>
+        }
+        @if (canDelete)
+        {
+            <form asp-controller="Salesforce" asp-action="CaseDelete" asp-route-id="@Model.Id" method="post"
+                  onsubmit="return confirm('Delete this case from Salesforce? This cannot be undone.');" class="m-0">
+                <button type="submit" class="btn btn-outline-danger">
+                    <i class="bi bi-trash me-1"></i>Delete
+                </button>
+            </form>
+        }
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-card-text me-2"></i>Description</div>
+            <div class="card-body">
+                @if (!string.IsNullOrWhiteSpace(Model.Description))
+                {
+                    <div style="white-space: pre-wrap;">@Model.Description</div>
+                }
+                else
+                {
+                    <span class="text-muted">No description was provided for this case.</span>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-info-circle me-2"></i>Case details</div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                    <span class="text-muted small">Status</span>
+                    <span class="badge @statusBadge">@Model.Status</span>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                    <span class="text-muted small">Priority</span>
+                    <span class="small fw-semibold">@(Model.Priority ?? "-")</span>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                    <span class="text-muted small">Origin</span>
+                    <span class="small">@(Model.Origin ?? "-")</span>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                    <span class="text-muted small">Type</span>
+                    <span class="small">@(Model.Type ?? "-")</span>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                    <span class="text-muted small">Reason</span>
+                    <span class="small">@(Model.Reason ?? "-")</span>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                    <span class="text-muted small">Owner</span>
+                    <span class="small">@(Model.Owner?.Name ?? "-")</span>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                    <span class="text-muted small">Account</span>
+                    <span class="small text-end">
+                        @if (!string.IsNullOrWhiteSpace(Model.AccountId))
+                        {
+                            <a asp-controller="Salesforce" asp-action="AccountDetails" asp-route-id="@Model.AccountId"
+                               class="text-decoration-none">@(Model.Account?.Name ?? Model.AccountId)</a>
+                        }
+                        else
+                        {
+                            <span>-</span>
+                        }
+                    </span>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                    <span class="text-muted small">Contact</span>
+                    <span class="small text-end">
+                        @if (!string.IsNullOrWhiteSpace(Model.ContactId))
+                        {
+                            <a asp-controller="Salesforce" asp-action="ContactDetails" asp-route-id="@Model.ContactId"
+                               class="text-decoration-none">@(Model.Contact?.Name ?? Model.ContactId)</a>
+                        }
+                        else
+                        {
+                            <span>-</span>
+                        }
+                    </span>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                    <span class="text-muted small">Created</span>
+                    <span class="small">@Model.CreatedDate?.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</span>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                    <span class="text-muted small">Last modified</span>
+                    <span class="small">@Model.LastModifiedDate?.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</span>
+                </div>
+                <div class="d-flex justify-content-between py-2">
+                    <span class="text-muted small">Closed</span>
+                    <span class="small">@(Model.ClosedDate?.ToLocalTime().ToString("dd/MM/yyyy HH:mm") ?? "-")</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

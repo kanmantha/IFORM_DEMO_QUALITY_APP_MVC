@@ -1,0 +1,127 @@
+@model SalesforceSoqlViewModel
+@{
+    ViewData["Title"] = "Salesforce SOQL Explorer";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+        <h4 class="fw-bold mb-1">Salesforce SOQL Explorer</h4>
+        <span class="text-muted">Run read-only SOQL queries against your Salesforce org.</span>
+    </div>
+    <a asp-controller="Salesforce" asp-action="Index" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Overview
+    </a>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form asp-controller="Salesforce" asp-action="Soql" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <label class="form-label fw-semibold">SOQL query</label>
+            <textarea name="Query" id="soqlQuery" class="form-control font-monospace" rows="6"
+                      spellcheck="false" placeholder="SELECT Id, Name FROM Account LIMIT 10">@Model.Query</textarea>
+
+            <div class="d-flex flex-wrap gap-2 mt-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary example-query"
+                        data-query="SELECT Id, CaseNumber, Subject, Status, Priority, CreatedDate FROM Case ORDER BY CreatedDate DESC LIMIT 25">
+                    Recent cases
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary example-query"
+                        data-query="SELECT Id, Name, Industry, BillingCity, Phone FROM Account ORDER BY Name LIMIT 25">
+                    Accounts
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary example-query"
+                        data-query="SELECT Id, Name, Email, Phone, Title, Account.Name FROM Contact ORDER BY Name LIMIT 25">
+                    Contacts
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary example-query"
+                        data-query="SELECT Id, Subject, Status, Owner.Name, CreatedDate FROM Case WHERE IsClosed = false ORDER BY CreatedDate ASC LIMIT 50">
+                    Open cases
+                </button>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mt-3">
+                <span class="text-muted small">
+                    <i class="bi bi-shield-check me-1"></i>Only <code>SELECT</code> queries are allowed. Results are limited to the first page (max 2,000 records).
+                </span>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-play-fill me-1"></i>Run Query
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.Error))
+{
+    <div class="alert alert-danger" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>@Model.Error
+    </div>
+}
+
+@if (Model.HasRun && string.IsNullOrWhiteSpace(Model.Error))
+{
+    <div class="card table-card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span>
+                <i class="bi bi-table me-2"></i>@Model.Rows.Count row(s)
+                @if (!Model.Done)
+                {
+                    <span class="badge bg-warning text-dark ms-2">More records available</span>
+                }
+            </span>
+            <span class="text-muted small">Total size: @Model.TotalSize</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-sm table-hover table-bordered mb-0">
+                <thead>
+                    <tr>
+                        @foreach (var column in Model.Columns)
+                        {
+                            <th class="text-nowrap">@column</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Rows)
+                    {
+                        <tr>
+                            @foreach (var column in Model.Columns)
+                            {
+                                var value = row.TryGetValue(column, out var text) ? text : string.Empty;
+                                <td>
+                                    <div class="small" style="max-width:360px; max-height:8rem; overflow:auto; white-space:pre-wrap; word-break:break-word;">@value</div>
+                                </td>
+                            }
+                        </tr>
+                    }
+                    @if (!Model.Rows.Any())
+                    {
+                        <tr>
+                            <td colspan="@Math.Max(Model.Columns.Count, 1)" class="text-center text-muted py-4">
+                                The query returned no records.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        (function () {
+            const query = document.getElementById('soqlQuery');
+            if (!query) return;
+
+            document.querySelectorAll('.example-query').forEach(function (button) {
+                button.addEventListener('click', function () {
+                    query.value = button.dataset.query || '';
+                    query.focus();
+                });
+            });
+        })();
+    </script>
+}

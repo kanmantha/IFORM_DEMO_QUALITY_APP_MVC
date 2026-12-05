@@ -6,6 +6,26 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
+  <!--
+    The HealthcareMarketing (MediVantage) site and the BizTalk samples are
+    standalone projects with their own .csproj/.slnx files. Exclude them from
+    this project's default compile/content globs so building this web app does
+    not try to compile their sources into IFormQualityApp.
+  -->
+  <ItemGroup>
+    <Compile Remove="HealthcareMarketing\**\*.cs" />
+    <RazorComponent Remove="HealthcareMarketing\**\*.razor" />
+    <Content Remove="HealthcareMarketing\**" />
+    <None Remove="HealthcareMarketing\**" />
+    <EmbeddedResource Remove="HealthcareMarketing\**" />
+
+    <Compile Remove="samples\**\*.cs" />
+    <RazorComponent Remove="samples\**\*.razor" />
+    <Content Remove="samples\**" />
+    <None Remove="samples\**" />
+    <EmbeddedResource Remove="samples\**" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.11" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.11">

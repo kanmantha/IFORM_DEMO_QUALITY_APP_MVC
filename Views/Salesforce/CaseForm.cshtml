@@ -1,0 +1,212 @@
+@model SalesforceCaseFormViewModel
+@{
+    ViewData["Title"] = Model.IsEdit ? "Edit Salesforce Case" : "New Salesforce Case";
+    var action = Model.IsEdit ? "CaseEdit" : "CaseCreate";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <div class="text-muted small mb-1">
+            @if (Model.IsEdit)
+            {
+                <a asp-controller="Salesforce" asp-action="CaseDetails" asp-route-id="@Model.Id" class="text-decoration-none">
+                    <i class="bi bi-arrow-left me-1"></i>Back to case
+                </a>
+            }
+            else
+            {
+                <a asp-controller="Salesforce" asp-action="Cases" class="text-decoration-none">
+                    <i class="bi bi-arrow-left me-1"></i>Back to cases
+                </a>
+            }
+        </div>
+        <h4 class="fw-bold mb-1">@ViewData["Title"]</h4>
+        <span class="text-muted">@(Model.IsEdit ? "Update the case in Salesforce." : "Create a case directly in Salesforce.")</span>
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.Error))
+{
+    <div class="alert alert-danger" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>@Model.Error
+    </div>
+}
+
+<div class="card">
+    <div class="card-body">
+        <form asp-controller="Salesforce" asp-action="@action" method="post">
+            @if (Model.IsEdit)
+            {
+                <input type="hidden" asp-for="Id" />
+            }
+
+            <div asp-validation-summary="All" class="alert alert-danger py-2 @(ViewData.ModelState.IsValid ? "d-none" : "")"></div>
+
+            <div class="row g-3">
+                <div class="col-12">
+                    <label asp-for="Subject" class="form-label"></label>
+                    <input asp-for="Subject" class="form-control" placeholder="Short summary of the issue" />
+                    <span asp-validation-for="Subject" class="text-danger small"></span>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="Description" class="form-label"></label>
+                    <textarea asp-for="Description" class="form-control" rows="5"
+                              placeholder="Detailed description, steps, or site observations..."></textarea>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="Status" class="form-label"></label>
+                    @if (Model.StatusOptions.Any())
+                    {
+                        <select asp-for="Status" class="form-select">
+                            <option value="">-- None --</option>
+                            @foreach (var option in Model.StatusOptions)
+                            {
+                                <option value="@option" selected="@(Model.Status == option)">@option</option>
+                            }
+                        </select>
+                    }
+                    else
+                    {
+                        <input asp-for="Status" class="form-control" />
+                    }
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="Priority" class="form-label"></label>
+                    @if (Model.PriorityOptions.Any())
+                    {
+                        <select asp-for="Priority" class="form-select">
+                            <option value="">-- None --</option>
+                            @foreach (var option in Model.PriorityOptions)
+                            {
+                                <option value="@option" selected="@(Model.Priority == option)">@option</option>
+                            }
+                        </select>
+                    }
+                    else
+                    {
+                        <input asp-for="Priority" class="form-control" />
+                    }
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="Origin" class="form-label"></label>
+                    @if (Model.OriginOptions.Any())
+                    {
+                        <select asp-for="Origin" class="form-select">
+                            <option value="">-- None --</option>
+                            @foreach (var option in Model.OriginOptions)
+                            {
+                                <option value="@option" selected="@(Model.Origin == option)">@option</option>
+                            }
+                        </select>
+                    }
+                    else
+                    {
+                        <input asp-for="Origin" class="form-control" />
+                    }
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="Type" class="form-label"></label>
+                    @if (Model.TypeOptions.Any())
+                    {
+                        <select asp-for="Type" class="form-select">
+                            <option value="">-- None --</option>
+                            @foreach (var option in Model.TypeOptions)
+                            {
+                                <option value="@option" selected="@(Model.Type == option)">@option</option>
+                            }
+                        </select>
+                    }
+                    else
+                    {
+                        <input asp-for="Type" class="form-control" />
+                    }
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="Reason" class="form-label"></label>
+                    @if (Model.ReasonOptions.Any())
+                    {
+                        <select asp-for="Reason" class="form-select">
+                            <option value="">-- None --</option>
+                            @foreach (var option in Model.ReasonOptions)
+                            {
+                                <option value="@option" selected="@(Model.Reason == option)">@option</option>
+                            }
+                        </select>
+                    }
+                    else
+                    {
+                        <input asp-for="Reason" class="form-control" placeholder="Optional" />
+                    }
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="AccountId" class="form-label"></label>
+                    <select asp-for="AccountId" id="AccountId" class="form-select">
+                        <option value="">-- None --</option>
+                        @foreach (var account in Model.Accounts)
+                        {
+                            <option value="@account.Id" selected="@(Model.AccountId == account.Id)">@account.Name</option>
+                        }
+                    </select>
+                    <div class="form-text">Showing up to 200 accounts.</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="ContactId" class="form-label"></label>
+                    <select asp-for="ContactId" id="ContactId" class="form-select">
+                        <option value="">-- None --</option>
+                        @foreach (var contact in Model.Contacts)
+                        {
+                            <option value="@contact.Id" data-account="@contact.AccountId" selected="@(Model.ContactId == contact.Id)">
+                                @contact.Name@(string.IsNullOrWhiteSpace(contact.Email) ? "" : $" ({contact.Email})")
+                            </option>
+                        }
+                    </select>
+                    <div class="form-text">Contacts are filtered to the selected account.</div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2 mt-4">
+                <a asp-controller="Salesforce" asp-action="Cases" class="btn btn-outline-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-cloud-arrow-up me-1"></i>@(Model.IsEdit ? "Save Changes" : "Create Case")
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const account = document.getElementById('AccountId');
+            const contact = document.getElementById('ContactId');
+            if (!account || !contact) return;
+
+            function filterContacts() {
+                const accountId = account.value;
+                Array.from(contact.options).forEach(function (option) {
+                    if (!option.value) return;
+                    const visible = !accountId || option.dataset.account === accountId;
+                    option.hidden = !visible;
+                    option.disabled = !visible;
+                });
+
+                const selected = contact.selectedOptions[0];
+                if (selected && selected.disabled) {
+                    contact.value = '';
+                }
+            }
+
+            account.addEventListener('change', filterContacts);
+            filterContacts();
+        })();
+    </script>
+}
