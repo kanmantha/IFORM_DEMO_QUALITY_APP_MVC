@@ -1,15 +1,23 @@
 using IFormQualityApp.Models.Entities;
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace IFormQualityApp.Data;
 
-public class ApplicationDbContext : IdentityDbContext<AppUser>
+// The Data Protection key ring is stored in the database so authentication and
+// antiforgery tokens survive app restarts. On ephemeral hosts (e.g. Render's
+// free tier, which spins the container down when idle) the default file-system
+// key store is lost on every restart, which makes a login form opened before a
+// restart fail antiforgery validation with an HTTP 400.
+public class ApplicationDbContext : IdentityDbContext<AppUser>, IDataProtectionKeyContext
 {
     public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
         : base(options)
     {
     }
+
+    public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
     public DbSet<Project> Projects => Set<Project>();
 

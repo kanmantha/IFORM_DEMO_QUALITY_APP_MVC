@@ -52,7 +52,7 @@ services:
       - key: ASPNETCORE_ENVIRONMENT
         value: Production
       - key: APP_RELEASE
-        value: "2026-12-05-salesforce-1"
+        value: "2026-12-05-antiforgery-dbkeys-1"
       - key: Salesforce__Enabled
         value: "true"
       - key: Salesforce__LoginUrl

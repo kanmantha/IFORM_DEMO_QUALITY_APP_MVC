@@ -3,6 +3,7 @@ using IFormQualityApp.Models.Entities;
 using IFormQualityApp.Models.Salesforce;
 using IFormQualityApp.Services;
 using IFormQualityApp.Services.Salesforce;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -26,6 +27,16 @@ builder.Services.AddControllersWithViews();
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseNpgsql(connectionString));
+
+// Persist the Data Protection key ring in PostgreSQL. Render's free tier uses an
+// ephemeral filesystem and restarts the container after idle periods, so the
+// default file-based key store is lost on every restart. Losing the keys makes
+// authentication cookies and antiforgery tokens (including an already-open login
+// form) fail validation with an HTTP 400 after a restart. Keeping the key ring in
+// the database makes them survive restarts and redeploys.
+builder.Services.AddDataProtection()
+    .SetApplicationName("IFormQualityApp")
+    .PersistKeysToDbContext<ApplicationDbContext>();
 
 builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
     {
