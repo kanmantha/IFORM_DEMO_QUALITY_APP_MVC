@@ -184,6 +184,13 @@ The free plan spins the service down after inactivity, so the first request can 
 minute. The connection string and Salesforce credentials are **not** stored in `render.yaml`;
 `sync: false` keeps those values under the Render dashboard's control.
 
+ASP.NET Core Data Protection keys (used for authentication cookies and antiforgery tokens) are
+stored in the `DataProtectionKeys` table of the PostgreSQL database instead of the container's
+ephemeral filesystem. Without this, every spin-down/restart generated a new key ring and a login
+form opened before the restart submitted a token that could not be decrypted, returning
+`HTTP 400 – The antiforgery token could not be decrypted.` The table is created automatically by
+the `AddDataProtectionKeys` EF Core migration.
+
 ### Environment variables
 
 Set these in **Render Dashboard → `IformQuality_Salforce_Integration` → Environment**:
