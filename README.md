@@ -168,6 +168,43 @@ API access. If authentication fails, the exact Salesforce error (for example `in
 
 ---
 
+## Render Deployment
+
+The Salesforce-enabled build is deployed on Render:
+
+| Item | Value |
+|------|-------|
+| Service | `IformQuality_Salforce_Integration` |
+| URL | <https://iformquality-salforce-integration.onrender.com> |
+| Region / plan | Singapore / Free |
+| Health check | `/health` |
+| Database | `iform_quality_salforce` — an isolated database created in the workspace's existing free Postgres instance |
+
+The free plan spins the service down after inactivity, so the first request can take up to a
+minute. The connection string and Salesforce credentials are **not** stored in `render.yaml`;
+`sync: false` keeps those values under the Render dashboard's control.
+
+### Environment variables
+
+Set these in **Render Dashboard → `IformQuality_Salforce_Integration` → Environment**:
+
+```bash
+ConnectionStrings__DefaultConnection=postgres://...   # use the internal Render URL, database iform_quality_salforce
+Salesforce__Enabled=true
+Salesforce__ClientId=<consumer-key>
+Salesforce__ClientSecret=<consumer-secret>
+Salesforce__Username=<integration-user>              # blank for the client-credentials flow
+Salesforce__Password=<password>
+Salesforce__SecurityToken=<security-token>
+```
+
+`Salesforce__InstanceUrl`, `Salesforce__LoginUrl`, `Salesforce__ApiVersion`, and
+`Salesforce__LaunchUrl` are already set in the Blueprint. After changing credentials, trigger a
+manual deploy and open `/Salesforce`; the page reports the exact Salesforce error if authentication
+fails.
+
+---
+
 ## Project Structure
 
 ```

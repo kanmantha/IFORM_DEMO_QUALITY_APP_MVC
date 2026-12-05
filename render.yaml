@@ -34,8 +34,10 @@ services:
       - key: APP_RELEASE
         value: "2026-09-16-1"
   # IFormQuality + Salesforce integration deployment.
-  # Salesforce secrets are intentionally not stored in the Blueprint; set them in
-  # the Render dashboard (Environment tab) or let the Blueprint prompt for them.
+  # This service uses an isolated database (`iform_quality_salforce`) created
+  # inside the workspace's existing free Postgres instance, so the connection
+  # string (and the Salesforce secrets) are managed in the Render dashboard
+  # instead of being stored in this Blueprint.
   - type: web
     name: IformQuality_Salforce_Integration
     runtime: docker
@@ -46,9 +48,7 @@ services:
     autoDeploy: true
     envVars:
       - key: ConnectionStrings__DefaultConnection
-        fromDatabase:
-          name: iform-recovery-db
-          property: connectionString
+        sync: false
       - key: ASPNETCORE_ENVIRONMENT
         value: Production
       - key: APP_RELEASE
