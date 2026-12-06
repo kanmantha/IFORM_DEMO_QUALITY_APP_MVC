@@ -68,7 +68,7 @@
         <div class="card-body">
             <p class="text-muted">
                 The Salesforce Lightning URL you use in a browser is a user interface. This application talks to the
-                <strong>Salesforce REST API</strong> instead, so it needs OAuth credentials from a Connected App.
+                <strong>Salesforce REST API</strong> instead. Configure <em>one</em> of the two options below.
             </p>
 
             @if (Model.MissingSettings.Any())
@@ -79,34 +79,40 @@
                 </div>
             }
 
-            <h6 class="fw-bold mt-3">1. Create a Connected App in Salesforce</h6>
+            <h6 class="fw-bold mt-3">Option A — username, password and security token (no Connected App)</h6>
             <ol class="small text-muted">
-                <li>Setup &rarr; App Manager &rarr; <strong>New Connected App</strong>.</li>
-                <li>Enable <strong>OAuth Settings</strong> and add a callback URL (for example <code>https://login.salesforce.com/services/oauth2/success</code>).</li>
-                <li>Select the <code>api</code> and <code>refresh_token</code> scopes (and <code>web</code> if you use the browser flow).</li>
-                <li>Enable the <strong>Client Credentials Flow</strong> or <strong>Username-Password Flow</strong> for server-to-server access.</li>
-                <li>After saving, copy the <strong>Consumer Key</strong> (client id) and <strong>Consumer Secret</strong>.</li>
+                <li>In Salesforce, open your avatar &rarr; <strong>Settings</strong> &rarr; <strong>My Personal Information</strong> &rarr; <strong>Reset My Security Token</strong>.</li>
+                <li>Salesforce emails a token. Use it exactly as received.</li>
+                <li>Add these values to the host's environment and restart the app.</li>
             </ol>
-
-            <h6 class="fw-bold mt-3">2. Add the values as environment variables</h6>
-            <p class="small text-muted mb-2">
-                Keep secrets out of source control. On the host (Render/Azure/IIS) add the following,
-                or use <code>dotnet user-secrets</code> locally.
-            </p>
             <pre class="bg-light border rounded p-3 small mb-0">Salesforce__Enabled=true
-Salesforce__ClientId=your-consumer-key
-Salesforce__ClientSecret=your-consumer-secret
-Salesforce__Username=integration.user@flow-agility-1060.com
+Salesforce__Username=your-salesforce-username
 Salesforce__Password=your-password
 Salesforce__SecurityToken=your-security-token
 Salesforce__InstanceUrl=https://flow-agility-1060.my.salesforce.com</pre>
+            <p class="small text-muted mt-2 mb-0">
+                <i class="bi bi-info-circle me-1"></i>
+                The security token is required unless the host's IP address is trusted by Salesforce.
+            </p>
+
+            <h6 class="fw-bold mt-4">Option B — Connected App (OAuth)</h6>
+            <ol class="small text-muted">
+                <li>Setup &rarr; App Manager &rarr; <strong>New Connected App</strong>.</li>
+                <li>Enable <strong>OAuth Settings</strong> and add a callback URL (for example <code>https://login.salesforce.com/services/oauth2/success</code>).</li>
+                <li>Select the <code>api</code> scope and enable the <strong>Client Credentials Flow</strong> (with a Run As user) or the <strong>Username-Password Flow</strong>.</li>
+                <li>After saving, copy the <strong>Consumer Key</strong> (client id) and <strong>Consumer Secret</strong>.</li>
+            </ol>
+            <pre class="bg-light border rounded p-3 small mb-0">Salesforce__ClientId=your-consumer-key
+Salesforce__ClientSecret=your-consumer-secret
+Salesforce__Username=integration.user@example.com
+Salesforce__Password=your-password
+Salesforce__SecurityToken=your-security-token</pre>
 
             <p class="small text-muted mt-3 mb-0">
                 <i class="bi bi-info-circle me-1"></i>
-                For the client-credentials flow, leave <code>Username</code> and <code>Password</code> blank and run
-                the Connected App as an API-only integration user.
-                API versions are configurable with <code>Salesforce__ApiVersion</code> (currently
-                <code>@Model.ApiVersion</code>).
+                For client credentials, leave <code>Username</code> and <code>Password</code> blank and set the
+                Connected App's Run As user. API versions are configurable with
+                <code>Salesforce__ApiVersion</code> (currently <code>@Model.ApiVersion</code>).
             </p>
         </div>
     </div>

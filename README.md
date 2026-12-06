@@ -118,15 +118,22 @@ Open `http://localhost:5088` (or the URL printed by `dotnet run`).
 The integration is configured through the `Salesforce` section in `appsettings.json`. **Do not
 commit real credentials** — override the blank values with environment variables or user-secrets.
 
-### 1. Create a Connected App
+### 1. Choose an authentication method
+
+**Option A — username, password and security token (no Connected App).** The app logs in through
+Salesforce's SOAP login endpoint and uses the returned session id for the REST API. Reset the
+security token in Salesforce (**avatar → Settings → My Personal Information → Reset My Security
+Token**) and set `Username`, `Password` and `SecurityToken`. The token is required unless the
+host's outbound IP is trusted in Salesforce.
+
+**Option B — Connected App (recommended for production).**
 
 1. In Salesforce: **Setup → App Manager → New Connected App**.
 2. Enable **OAuth Settings**, add a callback URL (e.g.
-   `https://login.salesforce.com/services/oauth2/success`) and select the `api` and
-   `refresh_token` scopes.
+   `https://login.salesforce.com/services/oauth2/success`) and select the `api` scope.
 3. Enable one server-to-server flow:
-   - **Client Credentials Flow** — recommended for an API-only integration user. Set the
-     "Run As" user on the Connected App.
+   - **Client Credentials Flow** — no password or security token needed; set the "Run As" user on
+     the Connected App.
    - **Username-Password Flow** — uses an integration user's password + security token.
 4. Save, wait for the Connected App to activate, then copy the **Consumer Key** (client id)
    and **Consumer Secret**.
@@ -136,20 +143,23 @@ commit real credentials** — override the blank values with environment variabl
 Use environment variables (works on Render/Azure/IIS) or `dotnet user-secrets` locally:
 
 ```bash
-dotnet user-secrets set "Salesforce:ClientId" "<consumer-key>"
-dotnet user-secrets set "Salesforce:ClientSecret" "<consumer-secret>"
-dotnet user-secrets set "Salesforce:Username" "integration.user@example.com"
+# Option A — no Connected App
+dotnet user-secrets set "Salesforce:Username" "<salesforce-username>"
 dotnet user-secrets set "Salesforce:Password" "<password>"
 dotnet user-secrets set "Salesforce:SecurityToken" "<security-token>"
+
+# Option B — Connected App
+dotnet user-secrets set "Salesforce:ClientId" "<consumer-key>"
+dotnet user-secrets set "Salesforce:ClientSecret" "<consumer-secret>"
 ```
 
 | Setting | Purpose |
 |---------|---------|
 | `Enabled` | Master switch for the integration. |
-| `LoginUrl` | OAuth host. `https://login.salesforce.com` (production) or `https://test.salesforce.com` (sandbox). |
+| `LoginUrl` | OAuth/SOAP host. `https://login.salesforce.com` (production) or `https://test.salesforce.com` (sandbox). |
 | `InstanceUrl` | REST host of the org, e.g. `https://flow-agility-1060.my.salesforce.com`. |
-| `ClientId` / `ClientSecret` | Connected App consumer key/secret. |
-| `Username` / `Password` / `SecurityToken` | Integration user for the username-password grant. Leave blank to use client credentials. |
+| `ClientId` / `ClientSecret` | Connected App consumer key/secret. Optional when using the username/password/security-token login. |
+| `Username` / `Password` / `SecurityToken` | Salesforce login for the password or SOAP flow. `SecurityToken` is normally required. Leave all three blank to use client credentials. |
 | `ApiVersion` | Salesforce REST API version (default `v62.0`). |
 | `TokenLifetimeMinutes` | How long a cached token is reused before re-authenticating. |
 | `LaunchUrl` | Lightning URL used by the "Open Salesforce" links. |

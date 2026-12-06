@@ -58,11 +58,25 @@ public class SalesforceOptions
         !string.IsNullOrWhiteSpace(Username) && !string.IsNullOrWhiteSpace(Password);
 
     /// <summary>
-    /// True when the app has enough configuration to attempt authentication. Client id/secret
-    /// are always required; the flow then uses the password grant when a username/password is
-    /// present, otherwise the client-credentials grant.
+    /// True when the app has enough configuration to attempt authentication. Either a
+    /// Connected App (client id/secret, with the password or client-credentials grant) or a
+    /// Salesforce username/password can be used. Username/password without a Connected App
+    /// authenticates through the Salesforce SOAP login endpoint and normally needs the
+    /// security token unless this host's IP address is trusted by Salesforce.
     /// </summary>
-    public bool IsConfigured => Enabled && HasClientCredentials;
+    public bool IsConfigured => Enabled && (HasClientCredentials || HasPasswordFlow);
+
+    /// <summary>
+    /// True when authenticating with a Salesforce username/password instead of a Connected App.
+    /// The password grant is used when client id/secret are also present; otherwise the SOAP
+    /// login endpoint is used.
+    /// </summary>
+    public bool UsesSoapLogin => !HasClientCredentials && HasPasswordFlow;
+
+    /// <summary>Short description of the active authentication mode, shown in the UI.</summary>
+    public string AuthMode => HasClientCredentials
+        ? (HasPasswordFlow ? "Connected App · username-password grant" : "Connected App · client-credentials grant")
+        : (HasPasswordFlow ? "Username + password + security token" : "Not configured");
 
     public string EffectiveInstanceUrl =>
         string.IsNullOrWhiteSpace(InstanceUrl)

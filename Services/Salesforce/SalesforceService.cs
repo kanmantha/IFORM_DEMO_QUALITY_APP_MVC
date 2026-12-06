@@ -32,8 +32,8 @@ public class SalesforceService
     private static readonly string[] DefaultTypes = { "Mechanical", "Electrical", "Electronic", "Structural", "Other" };
 
     private const string NotConfiguredMessage =
-        "Salesforce is not configured yet. Add your Connected App client id/secret and integration " +
-        "user credentials to the 'Salesforce' settings section, then reload this page.";
+        "Salesforce is not configured yet. Set either a Connected App client id/secret, or a Salesforce " +
+        "username, password and security token, in the 'Salesforce' settings section, then reload this page.";
 
     private readonly SalesforceClient _client;
     private readonly IMemoryCache _cache;
@@ -503,12 +503,20 @@ public class SalesforceService
         var missing = new List<string>();
 
         if (!options.Enabled) missing.Add("Enabled = true");
-        if (string.IsNullOrWhiteSpace(options.ClientId)) missing.Add("ClientId");
-        if (string.IsNullOrWhiteSpace(options.ClientSecret)) missing.Add("ClientSecret");
+
+        if (!options.HasClientCredentials && !options.HasPasswordFlow)
+        {
+            missing.Add("ClientId + ClientSecret (Connected App), or Username + Password (security-token login)");
+        }
 
         if (!string.IsNullOrWhiteSpace(options.Username) && string.IsNullOrWhiteSpace(options.Password))
         {
-            missing.Add("Password (a username is set, so the password grant will be used)");
+            missing.Add("Password (a username is set, so the password login will be used)");
+        }
+
+        if (options.HasPasswordFlow && string.IsNullOrWhiteSpace(options.SecurityToken))
+        {
+            missing.Add("SecurityToken (required unless this host's IP is trusted by Salesforce)");
         }
 
         return missing;
